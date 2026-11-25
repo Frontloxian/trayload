@@ -20,6 +20,26 @@ const NEWS_HOSTS: &[&str] = &[
     "old.reddit.com",
 ];
 
+/// Extra sites from turned-on news addons (see addons.rs). Empty unless the person turned one on.
+static EXTRA_HOSTS: std::sync::RwLock<Vec<String>> = std::sync::RwLock::new(Vec::new());
+
+pub fn set_extra_hosts(hosts: Vec<String>) {
+    if let Ok(mut w) = EXTRA_HOSTS.write() {
+        *w = hosts;
+    }
+}
+
+fn host_allowed(h: &str) -> bool {
+    NEWS_HOSTS.contains(&h) || EXTRA_HOSTS.read().map(|v| v.iter().any(|x| x == h)).unwrap_or(false)
+}
+
+/// Forgets the saved news so the next visit reads the current list of feeds.
+pub fn forget_cache(app: &AppHandle) {
+    if let Ok(p) = cache_path(app) {
+        let _ = fs::remove_file(p);
+    }
+}
+
 const PER_FEED: usize = 12;
 const MAX_BYTES: usize = 2_000_000;
 
@@ -106,7 +126,7 @@ fn load_config(app: &AppHandle) -> Result<NewsConfig, String> {
 
 fn host_ok(url: &str) -> bool {
     match reqwest::Url::parse(url) {
-        Ok(u) => u.scheme() == "https" && u.host_str().map(|h| NEWS_HOSTS.contains(&h)).unwrap_or(false),
+        Ok(u) => u.scheme() == "https" && u.host_str().map(host_allowed).unwrap_or(false),
         Err(_) => false,
     }
 }
@@ -117,7 +137,7 @@ fn client() -> Result<reqwest::Client, String> {
             return a.error("too many redirects");
         }
         let ok = a.url().scheme() == "https"
-            && a.url().host_str().map(|h| NEWS_HOSTS.contains(&h)).unwrap_or(false);
+            && a.url().host_str().map(host_allowed).unwrap_or(false);
         if ok {
             a.follow()
         } else {
@@ -302,6 +322,9 @@ pub async fn get_news(app: AppHandle, force: bool) -> Result<NewsPayload, String
             tier: if f.tier == "community" { "community".into() } else { "official".into() },
             url: f.url.clone(),
         });
+    }
+    for (id, name, url) in crate::addons::enabled_feeds(&app) {
+        sources.push(Source1 { id, name, tier: "community".into(), url });
     }
     let c = client()?;
     let results = futures_util::future::join_all(sources.iter().map(|s| fetch_one(&c, s))).await;

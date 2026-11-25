@@ -22,6 +22,7 @@ const PAGES = [
   ["systems.html", "Systems and BIOS"],
   ["faq.html", "FAQ"],
   ["troubleshooting.html", "Troubleshooting"],
+  ["addons.html", "Addons"],
 ];
 
 function layout(file, title, body) {
@@ -252,6 +253,79 @@ write(
   "Troubleshooting",
   `<h1>Troubleshooting</h1>
 ${trouble.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join("\n")}`,
+);
+
+
+// ---------- addons ----------
+const THEME_VARS = [
+  ["--ground", "page background"],
+  ["--sidebar", "left menu background"],
+  ["--panel", "boxes and cards"],
+  ["--border", "borders"],
+  ["--text", "main text"],
+  ["--muted", "grey helper text"],
+  ["--primary", "main buttons"],
+  ["--accent", "highlights and links"],
+  ["--active", "selected menu item"],
+  ["--glow", "soft glow behind the page"],
+  ["--card-top", "top of game cards"],
+  ["--card-bottom", "bottom of game cards"],
+  ["--line", "thin divider lines"],
+];
+write(
+  "addons.html",
+  "Addons",
+  `<h1>Addons</h1>
+<p class="lead">Small data files that change how Trayload looks or add things to read.</p>
+<p class="note">Addons are plain data. Nothing in an addon ever runs on your PC. Trayload reads one file, <code>addon.json</code>, checks every field against fixed rules, and keeps only that file. Addons that run code are a separate, later feature with their own permissions.</p>
+<h2>Using addons</h2>
+<ol>
+<li>Open <strong>Settings</strong>, then <strong>Addons</strong>.</li>
+<li>Four themes are built in. Tick one to switch to it. Only one theme can be on at a time.</li>
+<li>To add one, press <strong>Add addon file…</strong> (a <code>.zip</code> or <code>.json</code>) or <strong>Add addon folder…</strong>. Trayload shows what is inside before anything is added.</li>
+<li>Untick an addon to turn it off, or press <strong>Remove</strong> to delete it.</li>
+</ol>
+<h2>Making a theme</h2>
+<p>Create a file called <code>addon.json</code>:</p>
+<pre><code>{
+  "id": "my-theme",
+  "name": "My theme",
+  "version": "1.0",
+  "author": "Your name",
+  "description": "A short sentence.",
+  "type": "theme",
+  "colors": {
+    "--ground": "#101018",
+    "--panel": "#1a1a26",
+    "--accent": "#ff7ac6"
+  }
+}</code></pre>
+<p>Set only the colors you want to change. Colors are <code>#rrggbb</code> or <code>rgba(r, g, b, a)</code>. These are the only names a theme can set:</p>
+<table><thead><tr><th>Name</th><th>What it colors</th></tr></thead><tbody>
+${THEME_VARS.map(([k, d]) => `<tr><td><code>${k}</code></td><td>${d}</td></tr>`).join("")}
+</tbody></table>
+<p class="muted">Themes work best with dark colors. Some small details (such as filter buttons) keep their default tint.</p>
+<h2>Making a news addon</h2>
+<pre><code>{
+  "id": "my-blog",
+  "name": "My emulation blog",
+  "type": "news",
+  "feeds": [
+    { "id": "main", "name": "Blog", "url": "https://example.com/feed.xml" }
+  ]
+}</code></pre>
+<ul>
+<li>Up to 8 feeds, RSS or Atom, each with a short <code>id</code> and <code>name</code>.</li>
+<li>Addresses must be plain <code>https</code> addresses of a public website. No ports, no logins, no IP addresses.</li>
+<li>When someone adds the addon, Trayload lists every site it will read from and asks first. The sites are only used while the addon is on.</li>
+<li>Posts appear in the News tab under "community". Links open in the normal browser, only on those sites.</li>
+</ul>
+<h2>Rules for every addon</h2>
+<ul>
+<li><code>id</code>: 2 to 40 lowercase letters, numbers or dashes. <code>name</code>: up to 60 characters. Description up to 300.</li>
+<li>Unknown fields are refused, so a file made for a newer Trayload says so instead of half working.</li>
+<li>Bundle it as a <code>.zip</code> with <code>addon.json</code> at the top, or share the single <code>addon.json</code>.</li>
+</ul>`,
 );
 
 console.log("Docs written to ./docs (" + (PAGES.length + 1) + " files plus style.css)");

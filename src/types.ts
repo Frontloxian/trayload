@@ -297,3 +297,18 @@ export interface CoverCandidate {
   url: string;
   preview: string;
 }
+
+export interface AddonInfo {
+  id: string;
+  name: string;
+  version: string;
+  author: string;
+  description: string;
+  kind: "theme" | "news";
+  /** For a preview, true means it is already added. */
+  enabled: boolean;
+  bundled: boolean;
+  colors: Record<string, string>;
+  feeds: { name: string; url: string }[];
+  hosts: string[];
+}

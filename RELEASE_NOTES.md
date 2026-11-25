@@ -4,6 +4,13 @@ This file feeds the text on each GitHub release page. The notes inside the app c
 Keep these short: one line per feature, plain words. Each version goes under its own `## x.y.z` heading, newest first.
 The install steps and the "no ROMs or BIOS" notice are added automatically below each section, so don't repeat them here.
 
+## 1.5.0
+
+### New
+- **Addons.** Small data files that change how Trayload looks or add things to read. Nothing in an addon runs on your PC.
+- **Themes.** Four built in, and you can make your own.
+- **News addons.** Add extra feeds to the News tab. Trayload shows the websites first and asks before using them.
+
 ## 1.4.0
 
 ### New

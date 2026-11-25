@@ -17,6 +17,7 @@ mod registry;
 mod remote;
 mod secrets;
 mod verify;
+mod addons;
 
 use tauri::{Emitter, Manager};
 
@@ -41,6 +42,7 @@ pub fn run() {
         .setup(|app| {
             applog::init(app.handle());
             music::seed_builtin(app.handle());
+            addons::apply_hosts(app.handle());
             let db = library::open(app.handle())?;
             secrets::migrate(&db, "steamgriddb", "steamgriddb_key");
             launcher::recover_sessions(&db)?;
@@ -122,6 +124,12 @@ pub fn run() {
             verify::get_verification,
             verify::get_game_info,
             verify::use_official_names,
+            addons::list_addons,
+            addons::preview_addon,
+            addons::install_addon,
+            addons::set_addon_enabled,
+            addons::remove_addon,
+            addons::active_theme,
             art::cover_candidates,
             art::set_cover_from_url,
             games::get_organize_mode,

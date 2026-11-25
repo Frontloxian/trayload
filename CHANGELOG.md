@@ -2,6 +2,14 @@
 
 Each release's notes are shown inside Trayload (after updating, and under Settings > Trayload updates > What's new) and on the GitHub release page. The newest version goes at the top, under its own `## x.y.z` heading.
 
+## 1.5.0
+
+### New
+- **Addons:** a new Addons section in Settings. Addons are small data files that change how Trayload looks or add things to read. Nothing in an addon ever runs on your PC, and Trayload shows what is inside before anything is added.
+- **Themes:** four built in (Graphite, Forest, Ember, High contrast), and you can add your own. Only one theme is on at a time.
+- **News addons:** add extra RSS or Atom feeds to the News tab. Before an addon is added, Trayload lists the websites it will read, and they are only used while the addon is on.
+- **Docs:** a guide to making a theme or news addon at https://frontloxian.github.io/trayload/addons.html
+
 ## 1.4.0
 
 ### New

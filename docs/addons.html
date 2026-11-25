@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Addons · Trayload</title>
+<meta name="description" content="Trayload is a free, open-source Windows launcher that installs and runs emulators from their official sources.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">Trayload</a>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="getting-started.html">Getting started</a><a href="systems.html">Systems and BIOS</a><a href="faq.html">FAQ</a><a href="troubleshooting.html">Troubleshooting</a><a href="addons.html" aria-current="page">Addons</a></nav>
+</header>
+<main>
+<h1>Addons</h1>
+<p class="lead">Small data files that change how Trayload looks or add things to read.</p>
+<p class="note">Addons are plain data. Nothing in an addon ever runs on your PC. Trayload reads one file, <code>addon.json</code>, checks every field against fixed rules, and keeps only that file. Addons that run code are a separate, later feature with their own permissions.</p>
+<h2>Using addons</h2>
+<ol>
+<li>Open <strong>Settings</strong>, then <strong>Addons</strong>.</li>
+<li>Four themes are built in. Tick one to switch to it. Only one theme can be on at a time.</li>
+<li>To add one, press <strong>Add addon file…</strong> (a <code>.zip</code> or <code>.json</code>) or <strong>Add addon folder…</strong>. Trayload shows what is inside before anything is added.</li>
+<li>Untick an addon to turn it off, or press <strong>Remove</strong> to delete it.</li>
+</ol>
+<h2>Making a theme</h2>
+<p>Create a file called <code>addon.json</code>:</p>
+<pre><code>{
+  "id": "my-theme",
+  "name": "My theme",
+  "version": "1.0",
+  "author": "Your name",
+  "description": "A short sentence.",
+  "type": "theme",
+  "colors": {
+    "--ground": "#101018",
+    "--panel": "#1a1a26",
+    "--accent": "#ff7ac6"
+  }
+}</code></pre>
+<p>Set only the colors you want to change. Colors are <code>#rrggbb</code> or <code>rgba(r, g, b, a)</code>. These are the only names a theme can set:</p>
+<table><thead><tr><th>Name</th><th>What it colors</th></tr></thead><tbody>
+<tr><td><code>--ground</code></td><td>page background</td></tr><tr><td><code>--sidebar</code></td><td>left menu background</td></tr><tr><td><code>--panel</code></td><td>boxes and cards</td></tr><tr><td><code>--border</code></td><td>borders</td></tr><tr><td><code>--text</code></td><td>main text</td></tr><tr><td><code>--muted</code></td><td>grey helper text</td></tr><tr><td><code>--primary</code></td><td>main buttons</td></tr><tr><td><code>--accent</code></td><td>highlights and links</td></tr><tr><td><code>--active</code></td><td>selected menu item</td></tr><tr><td><code>--glow</code></td><td>soft glow behind the page</td></tr><tr><td><code>--card-top</code></td><td>top of game cards</td></tr><tr><td><code>--card-bottom</code></td><td>bottom of game cards</td></tr><tr><td><code>--line</code></td><td>thin divider lines</td></tr>
+</tbody></table>
+<p class="muted">Themes work best with dark colors. Some small details (such as filter buttons) keep their default tint.</p>
+<h2>Making a news addon</h2>
+<pre><code>{
+  "id": "my-blog",
+  "name": "My emulation blog",
+  "type": "news",
+  "feeds": [
+    { "id": "main", "name": "Blog", "url": "https://example.com/feed.xml" }
+  ]
+}</code></pre>
+<ul>
+<li>Up to 8 feeds, RSS or Atom, each with a short <code>id</code> and <code>name</code>.</li>
+<li>Addresses must be plain <code>https</code> addresses of a public website. No ports, no logins, no IP addresses.</li>
+<li>When someone adds the addon, Trayload lists every site it will read from and asks first. The sites are only used while the addon is on.</li>
+<li>Posts appear in the News tab under "community". Links open in the normal browser, only on those sites.</li>
+</ul>
+<h2>Rules for every addon</h2>
+<ul>
+<li><code>id</code>: 2 to 40 lowercase letters, numbers or dashes. <code>name</code>: up to 60 characters. Description up to 300.</li>
+<li>Unknown fields are refused, so a file made for a newer Trayload says so instead of half working.</li>
+<li>Bundle it as a <code>.zip</code> with <code>addon.json</code> at the top, or share the single <code>addon.json</code>.</li>
+</ul>
+</main>
+<footer>
+  <p>Trayload · GPL-3.0 · <a href="https://github.com/Frontloxian/trayload">Source on GitHub</a> · <a href="https://github.com/Frontloxian/trayload/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/Frontloxian/trayload/issues/new/choose">Report a problem</a></p>
+  <p>Trayload does not provide or link game ROMs, BIOS files, firmware or keys. Use files from games and consoles you own.</p>
+</footer>
+</body>
+</html>

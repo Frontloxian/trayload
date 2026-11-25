@@ -1,0 +1,23 @@
+{
+  "id": "forest",
+  "name": "Forest",
+  "version": "1.0",
+  "author": "Trayload",
+  "description": "Deep green with a mint accent.",
+  "type": "theme",
+  "colors": {
+    "--ground": "#0a1410",
+    "--sidebar": "#0d1c16",
+    "--panel": "#11231b",
+    "--border": "#1d3a2d",
+    "--text": "#e6f4ec",
+    "--muted": "#86a897",
+    "--primary": "#1f9d62",
+    "--accent": "#5fd6a0",
+    "--active": "#17382a",
+    "--glow": "rgba(95,214,160,.14)",
+    "--card-top": "#14291f",
+    "--card-bottom": "#0f2018",
+    "--line": "#21402f"
+  }
+}

@@ -11,6 +11,7 @@ import Emulators from "./Emulators";
 import ErrorBoundary from "./ErrorBoundary";
 import Home from "./Home";
 import GameDetail from "./GameDetail";
+import { refreshTheme } from "./theme";
 import Library from "./Library";
 import MiniPlayer from "./MiniPlayer";
 import News from "./News";
@@ -44,6 +45,15 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [detailId, setDetailId] = useState<number | null>(null);
+
+  // Colors from a theme addon, applied at start and whenever addons change.
+  useEffect(() => {
+    void refreshTheme();
+    const un = listen("addons-changed", () => void refreshTheme());
+    return () => {
+      void un.then((f) => f());
+    };
+  }, []);
   const [libKey, setLibKey] = useState(0);
   const music = useMusic();
   const appUpdate = useAppUpdate();

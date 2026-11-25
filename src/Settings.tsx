@@ -17,7 +17,7 @@ import type {
   RemoteStatus,
   RemovedGame,
 } from "./types";
-import type { VerifyProgress, VerifySummary } from "./types";
+import type { AddonInfo, VerifyProgress, VerifySummary } from "./types";
 import { ensurePermission, notifyEnabled, setNotifyEnabled } from "./notify";
 import type { Music } from "./useMusic";
 import type { AppUpdate } from "./useAppUpdate";
@@ -47,6 +47,48 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
     }
     window.dispatchEvent(new Event("trayload-grouping"));
   }
+  const [addons, setAddons] = useState<AddonInfo[]>([]);
+  const [addonPrev, setAddonPrev] = useState<{ path: string; info: AddonInfo } | null>(null);
+  const [addonErr, setAddonErr] = useState("");
+  const loadAddons = useCallback(() => {
+    invoke<AddonInfo[]>("list_addons")
+      .then(setAddons)
+      .catch(() => setAddons([]));
+  }, []);
+  useEffect(() => {
+    loadAddons();
+    const un = listen("addons-changed", loadAddons);
+    return () => {
+      void un.then((f) => f());
+    };
+  }, [loadAddons]);
+
+  async function pickAddon(folder: boolean) {
+    setAddonErr("");
+    try {
+      const picked = await open(
+        folder
+          ? { directory: true, multiple: false }
+          : { multiple: false, filters: [{ name: "Trayload addon", extensions: ["zip", "json"] }] },
+      );
+      if (typeof picked !== "string") return;
+      setAddonPrev({ path: picked, info: await invoke<AddonInfo>("preview_addon", { path: picked }) });
+    } catch (err) {
+      setAddonErr(String(err));
+    }
+  }
+
+  async function addAddon(enable: boolean) {
+    if (!addonPrev) return;
+    const path = addonPrev.path;
+    setAddonPrev(null);
+    try {
+      await invoke("install_addon", { path, enable });
+    } catch (err) {
+      setAddonErr(String(err));
+    }
+  }
+
   const [verifying, setVerifying] = useState(false);
   const [vprog, setVprog] = useState<VerifyProgress | null>(null);
   const [vsum, setVsum] = useState<VerifySummary | null>(null);
@@ -303,6 +345,7 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
     ["look", "Artwork and music"],
     ["updates", "Updates"],
     ["backup", "Backup"],
+    ["addons", "Addons"],
     ["advanced", "Advanced"],
   ];
 
@@ -762,6 +805,73 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
         </section>
       )}
 
+      <section className="section" data-group="addons">
+        <h2>Addons</h2>
+        <p className="muted">
+          Addons change how Trayload looks or add things to read. They are plain data files: nothing in an addon ever
+          runs on your PC. Themes change the colors, and news addons add feeds to the News tab. Only one theme can be on
+          at a time.
+        </p>
+        <div className="row wrap">
+          <button className="btn" onClick={() => void pickAddon(false)}>
+            Add addon file…
+          </button>
+          <button className="btn" onClick={() => void pickAddon(true)}>
+            Add addon folder…
+          </button>
+        </div>
+        {addonErr && <p className="error small">{addonErr}</p>}
+        <ul className="addon-list">
+          {addons.map((a) => (
+            <li key={a.id} className="addon">
+              <div className="addon-head">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={a.enabled}
+                    onChange={(e) =>
+                      void invoke("set_addon_enabled", { id: a.id, enabled: e.target.checked }).catch((err) =>
+                        setAddonErr(String(err)),
+                      )
+                    }
+                  />{" "}
+                  <strong>{a.name}</strong>
+                </label>
+                <span className="muted small">
+                  {a.kind === "theme" ? "Theme" : "News"}
+                  {a.version ? ` · ${a.version}` : ""}
+                  {a.author ? ` · ${a.author}` : ""}
+                  {a.bundled ? " · built in" : ""}
+                </span>
+              </div>
+              {a.description && <p className="muted small">{a.description}</p>}
+              {a.kind === "theme" && (
+                <div className="swatches" aria-hidden="true">
+                  {["--ground", "--panel", "--primary", "--accent", "--text"].map((k) => (
+                    <i key={k} style={{ background: a.colors[k] ?? "transparent" }} />
+                  ))}
+                </div>
+              )}
+              {a.kind === "news" && <p className="muted small">Reads news from: {a.hosts.join(", ")}</p>}
+              {!a.bundled && (
+                <button
+                  className="btn small"
+                  onClick={() => {
+                    if (window.confirm(`Remove the addon "${a.name}"?`))
+                      void invoke("remove_addon", { id: a.id }).catch((err) => setAddonErr(String(err)));
+                  }}
+                >
+                  Remove
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="muted small">
+          Want to make one? The docs site has a short guide: https://frontloxian.github.io/trayload/addons.html
+        </p>
+      </section>
+
       {legacy?.present && (
         <section className="section" data-group="advanced">
           <h2>Old RetroArch folder</h2>
@@ -887,6 +997,43 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
               Delete permanently
             </button>
             <button className="btn" onClick={() => setConfirmDelete(null)}>
+              Cancel
+            </button>
+          </div>
+        </Dialog>
+      )}
+      {addonPrev && (
+        <Dialog title={`Add "${addonPrev.info.name}"?`} onClose={() => setAddonPrev(null)}>
+          <p className="muted small">
+            {addonPrev.info.kind === "theme" ? "Theme" : "News addon"}
+            {addonPrev.info.version ? ` · ${addonPrev.info.version}` : ""}
+            {addonPrev.info.author ? ` · by ${addonPrev.info.author}` : ""}
+          </p>
+          {addonPrev.info.description && <p>{addonPrev.info.description}</p>}
+          {addonPrev.info.kind === "news" && (
+            <>
+              <p>
+                If you turn it on, Trayload will read news from {addonPrev.info.hosts.length === 1 ? "this site" : "these sites"}:
+              </p>
+              <ul>
+                {addonPrev.info.feeds.map((f) => (
+                  <li key={f.url}>
+                    {f.name}: <code>{f.url}</code>
+                  </li>
+                ))}
+              </ul>
+              <p className="muted small">Only turn it on if you trust where it came from.</p>
+            </>
+          )}
+          {addonPrev.info.enabled && <p className="muted small">An addon with this name is already added. It will be replaced.</p>}
+          <div className="row wrap">
+            <button className="btn primary" onClick={() => void addAddon(true)}>
+              Add and turn on
+            </button>
+            <button className="btn" onClick={() => void addAddon(false)}>
+              Add only
+            </button>
+            <button className="btn" onClick={() => setAddonPrev(null)}>
               Cancel
             </button>
           </div>

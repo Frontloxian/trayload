@@ -387,3 +387,11 @@ ul.plain {
 .cover-choice { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; color: inherit; font: inherit; cursor: pointer; }
 .cover-choice:hover, .cover-choice:focus-visible { border-color: var(--primary); }
 .cover-choice img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #0003; border-radius: 6px; }
+
+/* Addons (M24) */
+.addon-list { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 10px; }
+.addon { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+.addon-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.addon p { margin: 4px 0; }
+.swatches { display: flex; gap: 6px; margin: 6px 0; }
+.swatches i { width: 28px; height: 18px; border-radius: 5px; border: 1px solid var(--border); display: block; }
