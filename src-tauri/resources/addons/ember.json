@@ -15,7 +15,7 @@
     "--primary": "#c2501b",
     "--accent": "#ff9a62",
     "--active": "#3a2118",
-    "--glow": "rgba(255,154,98,.15)",
+    "--glow": "#ff9a6226",
     "--card-top": "#2a1912",
     "--card-bottom": "#20130e",
     "--line": "#442a20"

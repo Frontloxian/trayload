@@ -21,11 +21,12 @@ use tauri::{AppHandle, Emitter, Manager};
 
 const MAX_MANIFEST: u64 = 256 * 1024;
 
-const BUNDLED: [&str; 4] = [
+const BUNDLED: [&str; 5] = [
     include_str!("../resources/addons/graphite.json"),
     include_str!("../resources/addons/forest.json"),
     include_str!("../resources/addons/ember.json"),
     include_str!("../resources/addons/high-contrast.json"),
+    include_str!("../resources/addons/daylight.json"),
 ];
 
 /// The only color names a theme can set.
@@ -70,6 +71,9 @@ struct Manifest {
     description: String,
     #[serde(rename = "type")]
     kind: String,
+    /// "dark" (the default) or "light"
+    #[serde(default)]
+    scheme: String,
     #[serde(default)]
     colors: BTreeMap<String, String>,
     #[serde(default)]
@@ -80,8 +84,9 @@ fn id_ok(s: &str) -> bool {
     Regex::new(r"^[a-z0-9][a-z0-9-]{1,39}$").unwrap().is_match(s)
 }
 
+/// Colors are hex: #rgb, #rrggbb, or #rrggbbaa (the last two digits are transparency).
 fn color_ok(v: &str) -> bool {
-    Regex::new(r"^(#[0-9a-fA-F]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\))$")
+    Regex::new(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
         .unwrap()
         .is_match(v)
 }
@@ -128,20 +133,30 @@ fn validate(m: &Manifest) -> Result<(), String> {
             if !m.feeds.is_empty() {
                 return Err("A theme cannot have feeds.".into());
             }
-            if m.colors.is_empty() || m.colors.len() > THEME_VARS.len() {
-                return Err("A theme needs between 1 and 13 colors.".into());
+            if !m.scheme.is_empty() && m.scheme != "dark" && m.scheme != "light" {
+                return Err("\"scheme\" must be \"dark\" or \"light\".".into());
+            }
+            if !m.colors.contains_key("--ground") || !m.colors.contains_key("--text") {
+                return Err(
+                    "A theme needs at least \"--ground\" (the background) and \"--text\" (the text color).".into(),
+                );
+            }
+            if m.colors.len() > THEME_VARS.len() {
+                return Err("A theme has too many colors.".into());
             }
             for (k, v) in &m.colors {
                 if !THEME_VARS.contains(&k.as_str()) {
                     return Err(format!("\"{k}\" is not a color a theme can set."));
                 }
                 if !color_ok(v) {
-                    return Err(format!("\"{v}\" is not a color (use #rrggbb or rgba(r, g, b, a))."));
+                    return Err(format!(
+                        "\"{v}\" is not a hex color (use #rrggbb, for example #1f66e0)."
+                    ));
                 }
             }
         }
         "news" => {
-            if !m.colors.is_empty() {
+            if !m.colors.is_empty() || !m.scheme.is_empty() {
                 return Err("A news addon cannot have colors.".into());
             }
             if m.feeds.is_empty() || m.feeds.len() > 8 {
@@ -299,6 +314,7 @@ pub struct AddonInfo {
     author: String,
     description: String,
     kind: String,
+    scheme: String,
     enabled: bool,
     bundled: bool,
     colors: BTreeMap<String, String>,
@@ -315,6 +331,11 @@ fn info(en: &Entry, enabled: bool) -> AddonInfo {
         author: m.author.clone(),
         description: m.description.clone(),
         kind: m.kind.clone(),
+        scheme: if m.scheme.is_empty() {
+            "dark".into()
+        } else {
+            m.scheme.clone()
+        },
         enabled,
         bundled: en.bundled,
         colors: m.colors.clone(),
@@ -419,14 +440,27 @@ pub fn remove_addon(app: AppHandle, id: String) -> Result<(), String> {
     Ok(())
 }
 
-/// The colors of the turned-on theme, if any.
+#[derive(Serialize, Default)]
+pub struct ActiveTheme {
+    scheme: String,
+    colors: BTreeMap<String, String>,
+}
+
+/// The turned-on theme, if any.
 #[tauri::command]
-pub fn active_theme(app: AppHandle) -> BTreeMap<String, String> {
+pub fn active_theme(app: AppHandle) -> ActiveTheme {
     let st = read_state(&app);
     load_all(&app)
         .into_iter()
         .find(|x| x.m.kind == "theme" && st.enabled.contains(&x.m.id))
-        .map(|x| x.m.colors)
+        .map(|x| ActiveTheme {
+            scheme: if x.m.scheme == "light" {
+                "light".into()
+            } else {
+                "dark".into()
+            },
+            colors: x.m.colors,
+        })
         .unwrap_or_default()
 }
 
@@ -469,18 +503,48 @@ mod tests {
         for t in BUNDLED {
             let m = parse(t).unwrap();
             assert_eq!(m.kind, "theme");
-            assert_eq!(m.colors.len(), THEME_VARS.len(), "{} should set every color", m.id);
+            assert!(
+                m.colors.contains_key("--ground") && m.colors.contains_key("--text"),
+                "{}",
+                m.id
+            );
         }
     }
 
     #[test]
-    fn a_theme_can_only_set_known_colors() {
-        assert!(parse(&theme(r##"{"--ground":"#101010"}"##)).is_ok());
-        assert!(parse(&theme(r##"{"--ground":"#101010","--glow":"rgba(1, 2, 3, .5)"}"##)).is_ok());
-        assert!(parse(&theme(r##"{"background":"#101010"}"##)).is_err());
-        assert!(parse(&theme(r##"{"--ground":"url(https://evil.example/x)"}"##)).is_err());
-        assert!(parse(&theme(r##"{"--ground":"red; display:none"}"##)).is_err());
+    fn a_theme_is_hex_colors_from_a_fixed_list() {
+        assert!(parse(&theme(r##"{"--ground":"#101010","--text":"#fff"}"##)).is_ok());
+        assert!(parse(&theme(
+            r##"{"--ground":"#101010","--text":"#eeeeee","--glow":"#6ea8ff29"}"##
+        ))
+        .is_ok());
+        // Needs a background and a text color.
+        assert!(parse(&theme(r##"{"--ground":"#101010"}"##)).is_err());
         assert!(parse(&theme("{}")).is_err());
+        // Only hex: no names, functions, urls or rgba().
+        assert!(parse(&theme(r##"{"--ground":"red","--text":"#fff"}"##)).is_err());
+        assert!(parse(&theme(r##"{"--ground":"rgba(1, 2, 3, .5)","--text":"#fff"}"##)).is_err());
+        assert!(parse(&theme(
+            r##"{"--ground":"url(https://evil.example/x)","--text":"#fff"}"##
+        ))
+        .is_err());
+        assert!(parse(&theme(r##"{"--ground":"#101010; display:none","--text":"#fff"}"##)).is_err());
+        assert!(parse(&theme(
+            r##"{"background":"#101010","--ground":"#101010","--text":"#fff"}"##
+        ))
+        .is_err());
+    }
+
+    #[test]
+    fn scheme_is_dark_or_light() {
+        let with = |s: &str| {
+            format!(
+                r##"{{"id":"my-theme","name":"T","type":"theme","scheme":"{s}","colors":{{"--ground":"#fff","--text":"#000"}}}}"##
+            )
+        };
+        assert!(parse(&with("light")).is_ok());
+        assert!(parse(&with("dark")).is_ok());
+        assert!(parse(&with("sepia")).is_err());
     }
 
     #[test]

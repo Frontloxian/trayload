@@ -848,7 +848,7 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
               {a.kind === "theme" && (
                 <div className="swatches" aria-hidden="true">
                   {["--ground", "--panel", "--primary", "--accent", "--text"].map((k) => (
-                    <i key={k} style={{ background: a.colors[k] ?? "transparent" }} />
+                    <i key={k} style={{ background: a.colors[k] ?? a.colors["--ground"] ?? "transparent" }} />
                   ))}
                 </div>
               )}

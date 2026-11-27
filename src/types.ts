@@ -305,6 +305,7 @@ export interface AddonInfo {
   author: string;
   description: string;
   kind: "theme" | "news";
+  scheme: "dark" | "light";
   /** For a preview, true means it is already added. */
   enabled: boolean;
   bundled: boolean;

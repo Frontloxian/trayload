@@ -6,7 +6,7 @@ Each release's notes are shown inside Trayload (after updating, and under Settin
 
 ### New
 - **Addons:** a new Addons section in Settings. Addons are small data files that change how Trayload looks or add things to read. Nothing in an addon ever runs on your PC, and Trayload shows what is inside before anything is added.
-- **Themes:** four built in (Graphite, Forest, Ember, High contrast), and you can add your own. Only one theme is on at a time.
+- **Themes:** five built in (Graphite, Forest, Ember, High contrast and a light one, Daylight), and you can add your own. A theme is a list of hex colors; it only needs a background and a text color, and the rest is worked out. Light themes are supported, and the whole app follows the theme's colors. Only one theme is on at a time.
 - **News addons:** add extra RSS or Atom feeds to the News tab. Before an addon is added, Trayload lists the websites it will read, and they are only used while the addon is on.
 - **Docs:** a guide to making a theme or news addon at https://frontloxian.github.io/trayload/addons.html
 

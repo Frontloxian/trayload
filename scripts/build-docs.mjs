@@ -281,7 +281,7 @@ write(
 <h2>Using addons</h2>
 <ol>
 <li>Open <strong>Settings</strong>, then <strong>Addons</strong>.</li>
-<li>Four themes are built in. Tick one to switch to it. Only one theme can be on at a time.</li>
+<li>Five themes are built in, including a light one (Daylight). Tick one to switch to it. Only one theme can be on at a time.</li>
 <li>To add one, press <strong>Add addon file…</strong> (a <code>.zip</code> or <code>.json</code>) or <strong>Add addon folder…</strong>. Trayload shows what is inside before anything is added.</li>
 <li>Untick an addon to turn it off, or press <strong>Remove</strong> to delete it.</li>
 </ol>
@@ -296,15 +296,18 @@ write(
   "type": "theme",
   "colors": {
     "--ground": "#101018",
-    "--panel": "#1a1a26",
+    "--text": "#f1eefc",
+    "--primary": "#7a3fd1",
     "--accent": "#ff7ac6"
   }
 }</code></pre>
-<p>Set only the colors you want to change. Colors are <code>#rrggbb</code> or <code>rgba(r, g, b, a)</code>. These are the only names a theme can set:</p>
+<p>A theme is a list of hex colors, like <code>#101018</code>. It must set <code>--ground</code> (the background) and <code>--text</code> (the text color). Anything else you leave out is worked out from those, so four colors is enough for a finished look. Set more to fine-tune. Colors are <code>#rgb</code>, <code>#rrggbb</code>, or <code>#rrggbbaa</code> (the last two digits are transparency). These are the only names a theme can set:</p>
 <table><thead><tr><th>Name</th><th>What it colors</th></tr></thead><tbody>
 ${THEME_VARS.map(([k, d]) => `<tr><td><code>${k}</code></td><td>${d}</td></tr>`).join("")}
 </tbody></table>
-<p class="muted">Themes work best with dark colors. Some small details (such as filter buttons) keep their default tint.</p>
+<h3>Light themes</h3>
+<p>Add <code>"scheme": "light"</code> next to <code>"type"</code> for a light theme, so scroll bars and form controls match. Everything else in the app follows your colors, including buttons, filters, warnings and dialogs. The built-in <em>Daylight</em> theme is a short example. The warning, success and error colors are adjusted automatically for light themes.</p>
+<p class="muted">Tip: if a part of the app is hard to read in your theme, make <code>--text</code> and <code>--ground</code> further apart.</p>
 <h2>Making a news addon</h2>
 <pre><code>{
   "id": "my-blog",

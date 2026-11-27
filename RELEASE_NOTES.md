@@ -8,7 +8,7 @@ The install steps and the "no ROMs or BIOS" notice are added automatically below
 
 ### New
 - **Addons.** Small data files that change how Trayload looks or add things to read. Nothing in an addon runs on your PC.
-- **Themes.** Four built in, and you can make your own.
+- **Themes.** Five built in, including a light one, and you can make your own from a few hex colors.
 - **News addons.** Add extra feeds to the News tab. Trayload shows the websites first and asks before using them.
 
 ## 1.4.0

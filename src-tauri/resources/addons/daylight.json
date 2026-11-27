@@ -1,0 +1,17 @@
+{
+  "id": "daylight",
+  "name": "Daylight",
+  "version": "1.0",
+  "author": "Trayload",
+  "description": "A light theme. Only six colors are set; the rest are worked out from them.",
+  "type": "theme",
+  "scheme": "light",
+  "colors": {
+    "--ground": "#f3f5fa",
+    "--text": "#1b2233",
+    "--primary": "#2f6fd6",
+    "--accent": "#1d5fd0",
+    "--panel": "#ffffff",
+    "--sidebar": "#e8ecf5"
+  }
+}
