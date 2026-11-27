@@ -8,7 +8,8 @@ The install steps and the "no ROMs or BIOS" notice are added automatically below
 
 ### New
 - **Addons.** Small data files that change how Trayload looks or add things to read. Nothing in an addon runs on your PC.
-- **Themes.** Five built in, including a light one, and you can make your own from a few hex colors.
+- **Themes.** Six built in (new: Violet), including a light one, and you can make your own from a few hex colors.
+- **Emulator addons.** Bring back PC Engine, Atari 2600, Lynx, WonderSwan, Neo Geo Pocket and Virtual Boy by choosing your own copy of the emulator. Trayload downloads nothing for them.
 - **News addons.** Add extra feeds to the News tab. Trayload shows the websites first and asks before using them.
 
 ## 1.4.0

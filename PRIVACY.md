@@ -16,6 +16,7 @@ Trayload only talks to these hosts, and only over HTTPS. Redirects to any other 
 | Updates to Trayload itself | `github.com` (this project's releases) |
 | Newer emulator list and compatibility notes (optional, on by default, off switch in Settings) | `raw.githubusercontent.com` (two small files from this project's repository) |
 | Checking games against official lists (only when you press a check button) | `raw.githubusercontent.com` (the No-Intro and Redump lists, and year, developer and genre lists, in the libretro-database project). Your game files are read and hashed on your PC. Only the list for the console is downloaded; nothing about your files is sent. |
+| Emulator addons (only if you turn one on) | None. Trayload downloads no emulator; you choose your own copy on your PC, and it is only started with the game. Opening an emulator's website uses your normal browser when you press the button. |
 | News from a news addon (only if you add one and turn it on) | The websites listed in that addon, shown to you before it is added. Plain `https` feeds, read only, and only while the addon is on. |
 | Desktop notifications (optional, off by default) | none: they are made on your PC from the update check above |
 

@@ -1,0 +1,23 @@
+{
+  "id": "mednafen-pc-engine",
+  "name": "PC Engine with Mednafen",
+  "version": "1.0",
+  "author": "Trayload",
+  "description": "Play PC Engine games with Mednafen. Turn this on, then choose your copy of Mednafen in the Emulators tab. Trayload does not download it for you.",
+  "type": "emulator",
+  "system": {
+    "id": "pce",
+    "exts": [
+      "pce",
+      "sgx"
+    ],
+    "artRepo": "NEC - PC Engine - TurboGrafx 16"
+  },
+  "emulator": {
+    "name": "Mednafen",
+    "homepage": "https://mednafen.github.io/",
+    "args": [
+      "{rom}"
+    ]
+  }
+}

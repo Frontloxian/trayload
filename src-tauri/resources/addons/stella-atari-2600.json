@@ -1,0 +1,22 @@
+{
+  "id": "stella-atari-2600",
+  "name": "Atari 2600 with Stella",
+  "version": "1.0",
+  "author": "Trayload",
+  "description": "Play Atari 2600 games with Stella. Turn this on, then choose your copy of Stella in the Emulators tab. Trayload does not download it for you.",
+  "type": "emulator",
+  "system": {
+    "id": "a2600",
+    "exts": [
+      "a26"
+    ],
+    "artRepo": "Atari - 2600"
+  },
+  "emulator": {
+    "name": "Stella",
+    "homepage": "https://stella-emu.github.io/",
+    "args": [
+      "{rom}"
+    ]
+  }
+}

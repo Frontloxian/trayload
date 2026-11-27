@@ -21,12 +21,25 @@ use tauri::{AppHandle, Emitter, Manager};
 
 const MAX_MANIFEST: u64 = 256 * 1024;
 
-const BUNDLED: [&str; 5] = [
+const BUNDLED: &[&str] = &[
     include_str!("../resources/addons/graphite.json"),
     include_str!("../resources/addons/forest.json"),
     include_str!("../resources/addons/ember.json"),
     include_str!("../resources/addons/high-contrast.json"),
     include_str!("../resources/addons/daylight.json"),
+    include_str!("../resources/addons/violet.json"),
+    include_str!("../resources/addons/mednafen-pc-engine.json"),
+    include_str!("../resources/addons/mednafen-lynx.json"),
+    include_str!("../resources/addons/mednafen-wonderswan.json"),
+    include_str!("../resources/addons/mednafen-neo-geo-pocket.json"),
+    include_str!("../resources/addons/mednafen-virtual-boy.json"),
+    include_str!("../resources/addons/stella-atari-2600.json"),
+];
+
+/// The systems an emulator addon may bring back: the ones Trayload has no emulator for.
+const RETIRED_IDS: &[&str] = &[
+    "pce", "a2600", "a5200", "a7800", "lynx", "jaguar", "ngp", "wswan", "vb", "pokemini", "coleco", "intv", "vectrex",
+    "msx", "3do", "pcfx",
 ];
 
 /// The only color names a theme can set.
@@ -60,6 +73,25 @@ struct FeedEntry {
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+struct SysDef {
+    id: String,
+    exts: Vec<String>,
+    /// The libretro-thumbnails folder name for box art, for example "Atari - 2600".
+    #[serde(rename = "artRepo", default)]
+    art_repo: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct EmuDef {
+    name: String,
+    homepage: String,
+    /// How to start a game. Exactly one item must be "{rom}".
+    args: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 struct Manifest {
     id: String,
     name: String,
@@ -78,6 +110,10 @@ struct Manifest {
     colors: BTreeMap<String, String>,
     #[serde(default)]
     feeds: Vec<FeedEntry>,
+    #[serde(default)]
+    system: Option<SysDef>,
+    #[serde(default)]
+    emulator: Option<EmuDef>,
 }
 
 fn id_ok(s: &str) -> bool {
@@ -108,7 +144,7 @@ fn feed_host(url: &str) -> Option<String> {
 fn parse(text: &str) -> Result<Manifest, String> {
     let value: serde_json::Value = serde_json::from_str(text).map_err(|x| format!("addon.json is not valid: {x}"))?;
     match value.get("type").and_then(|t| t.as_str()) {
-        Some("theme") | Some("news") => {}
+        Some("theme") | Some("news") | Some("emulator") => {}
         Some(_) => return Err("This addon needs a newer version of Trayload.".into()),
         None => return Err("addon.json has no \"type\".".into()),
     }
@@ -128,7 +164,53 @@ fn validate(m: &Manifest) -> Result<(), String> {
     if m.version.chars().count() > 20 || m.author.chars().count() > 60 || m.description.chars().count() > 300 {
         return Err("The version, author or description is too long.".into());
     }
+    if m.kind != "emulator" && (m.system.is_some() || m.emulator.is_some()) {
+        return Err("Only an emulator addon can have a system or an emulator.".into());
+    }
     match m.kind.as_str() {
+        "emulator" => {
+            if !m.colors.is_empty() || !m.scheme.is_empty() || !m.feeds.is_empty() {
+                return Err("An emulator addon cannot have colors or feeds.".into());
+            }
+            let (Some(sys), Some(emu)) = (&m.system, &m.emulator) else {
+                return Err("An emulator addon needs a \"system\" and an \"emulator\".".into());
+            };
+            if !RETIRED_IDS.contains(&sys.id.as_str()) {
+                return Err(format!("\"{}\" is not a system that addons can bring back.", sys.id));
+            }
+            let ext_re = Regex::new(r"^[a-z0-9]{1,8}$").unwrap();
+            if sys.exts.is_empty() || sys.exts.len() > 12 || sys.exts.iter().any(|x| !ext_re.is_match(x)) {
+                return Err("The file types must be 1 to 12 lowercase extensions like \"pce\" (no dot).".into());
+            }
+            if !sys.art_repo.is_empty()
+                && !Regex::new(r"^[A-Za-z0-9 _.()+&'-]{1,80}$")
+                    .unwrap()
+                    .is_match(&sys.art_repo)
+            {
+                return Err("\"artRepo\" has characters that are not allowed.".into());
+            }
+            if !Regex::new(r"^[A-Za-z0-9][A-Za-z0-9 .+_-]{0,39}$")
+                .unwrap()
+                .is_match(&emu.name)
+            {
+                return Err("The emulator name must be 1 to 40 letters, numbers, spaces or . + _ -".into());
+            }
+            if feed_host(&emu.homepage).is_none() {
+                return Err("The emulator's website must be a plain https address of a public website.".into());
+            }
+            if emu.args.is_empty()
+                || emu.args.len() > 12
+                || emu.args.iter().filter(|a| a.as_str() == "{rom}").count() != 1
+                || emu
+                    .args
+                    .iter()
+                    .any(|a| a.chars().count() > 200 || a.chars().any(|c| c.is_control()))
+            {
+                return Err(
+                    "\"args\" must have up to 12 items, no control characters, and exactly one \"{rom}\".".into(),
+                );
+            }
+        }
         "theme" => {
             if !m.feeds.is_empty() {
                 return Err("A theme cannot have feeds.".into());
@@ -320,6 +402,17 @@ pub struct AddonInfo {
     colors: BTreeMap<String, String>,
     feeds: Vec<FeedInfo>,
     hosts: Vec<String>,
+    /// For an emulator addon: the system it is for, the program, and its website.
+    emulator: Option<EmuInfo>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EmuInfo {
+    system: String,
+    program: String,
+    homepage: String,
+    exts: Vec<String>,
 }
 
 fn info(en: &Entry, enabled: bool) -> AddonInfo {
@@ -348,6 +441,15 @@ fn info(en: &Entry, enabled: bool) -> AddonInfo {
             })
             .collect(),
         hosts: hosts_of(m),
+        emulator: match (&m.system, &m.emulator) {
+            (Some(s), Some(e)) => Some(EmuInfo {
+                system: s.id.clone(),
+                program: e.name.clone(),
+                homepage: e.homepage.clone(),
+                exts: s.exts.clone(),
+            }),
+            _ => None,
+        },
     }
 }
 
@@ -408,6 +510,13 @@ fn set_enabled(app: &AppHandle, id: &str, on: bool) -> Result<(), String> {
         if target.m.kind == "theme" {
             st.enabled
                 .retain(|x| !all.iter().any(|a| &a.m.id == x && a.m.kind == "theme"));
+        }
+        // And one emulator addon per system.
+        if let Some(sys) = &target.m.system {
+            st.enabled.retain(|x| {
+                !all.iter()
+                    .any(|a| &a.m.id == x && a.m.system.as_ref().map(|y| &y.id) == Some(&sys.id))
+            });
         }
         st.enabled.push(id.to_string());
     }
@@ -478,6 +587,58 @@ pub fn enabled_feeds(app: &AppHandle) -> Vec<(String, String, String)> {
     out
 }
 
+/// Adds the systems of turned-on emulator addons to the list in use. Each one takes the place of the
+/// "no emulator" entry for that system. The program itself is always one the person chose.
+pub fn extend_registry(app: &AppHandle, reg: &mut crate::registry::Registry) {
+    use crate::registry::{Source, System};
+    let st = read_state(app);
+    for en in load_all(app) {
+        let (Some(sys), Some(emu)) = (&en.m.system, &en.m.emulator) else {
+            continue;
+        };
+        if !st.enabled.contains(&en.m.id) {
+            continue;
+        }
+        // Never take over the name of an emulator Trayload already installs.
+        let slug = crate::installer::slug(&emu.name);
+        if reg
+            .systems
+            .iter()
+            .any(|s| crate::installer::slug(&s.emulator) == slug && !matches!(s.source, Source::Own { .. }))
+        {
+            continue;
+        }
+        let Some(pos) = reg.retired.iter().position(|r| r.id == sys.id) else {
+            continue;
+        };
+        let retired = reg.retired.remove(pos);
+        reg.systems.push(System {
+            id: sys.id.clone(),
+            name: retired.name,
+            emulator: emu.name.clone(),
+            source: Source::Own {
+                homepage: emu.homepage.clone(),
+            },
+            exts: sys.exts.clone(),
+            exe_pattern: None,
+            portable_marker: None,
+            launch_args: Some(emu.args.clone()),
+            art_repos: if sys.art_repo.is_empty() {
+                None
+            } else {
+                Some(vec![sys.art_repo.clone()])
+            },
+            setup: None,
+            tier: None,
+            aliases: vec![],
+            backup: vec![],
+            warning: Some(
+                "This program comes from an addon. Trayload does not download it: choose your own copy.".into(),
+            ),
+        });
+    }
+}
+
 /// Tells the News tab which extra sites it may read: only those of turned-on news addons.
 pub fn apply_hosts(app: &AppHandle) {
     let hosts: Vec<String> = enabled_feeds(app).iter().filter_map(|(_, _, u)| feed_host(u)).collect();
@@ -502,13 +663,46 @@ mod tests {
     fn built_in_addons_are_all_valid() {
         for t in BUNDLED {
             let m = parse(t).unwrap();
-            assert_eq!(m.kind, "theme");
-            assert!(
-                m.colors.contains_key("--ground") && m.colors.contains_key("--text"),
-                "{}",
-                m.id
-            );
+            if m.kind == "theme" {
+                assert!(
+                    m.colors.contains_key("--ground") && m.colors.contains_key("--text"),
+                    "{}",
+                    m.id
+                );
+            }
         }
+        let ids: Vec<String> = BUNDLED.iter().map(|t| parse(t).unwrap().id).collect();
+        let mut sorted = ids.clone();
+        sorted.sort();
+        sorted.dedup();
+        assert_eq!(ids.len(), sorted.len(), "built-in ids must be unique");
+    }
+
+    #[test]
+    fn addons_can_only_bring_back_systems_trayload_retired() {
+        let reg: crate::registry::Registry = serde_json::from_str(include_str!("../resources/emulators.json")).unwrap();
+        let mut a: Vec<&str> = reg.retired.iter().map(|r| r.id.as_str()).collect();
+        let mut b: Vec<&str> = RETIRED_IDS.to_vec();
+        a.sort();
+        b.sort();
+        assert_eq!(a, b);
+    }
+
+    fn emu(extra: &str) -> String {
+        format!(
+            r#"{{"id":"my-emu","name":"E","type":"emulator","system":{{"id":"pce","exts":["pce"]}},"emulator":{{"name":"Mednafen","homepage":"https://mednafen.github.io/","args":["{{rom}}"]{extra}}}}}"#
+        )
+    }
+
+    #[test]
+    fn an_emulator_addon_needs_one_rom_slot_and_a_public_website() {
+        assert!(parse(&emu("")).is_ok());
+        assert!(parse(&emu("").replace(r#""args":["{rom}"]"#, r#""args":["-x"]"#)).is_err());
+        assert!(parse(&emu("").replace(r#""args":["{rom}"]"#, r#""args":["{rom}","{rom}"]"#)).is_err());
+        assert!(parse(&emu("").replace("https://mednafen.github.io/", "http://mednafen.github.io/")).is_err());
+        assert!(parse(&emu("").replace(r#""id":"pce""#, r#""id":"windows""#)).is_err());
+        assert!(parse(&emu("").replace(r#""exts":["pce"]"#, r#""exts":["P.C"]"#)).is_err());
+        assert!(parse(&emu("").replace("Mednafen", "Bad;Name")).is_err());
     }
 
     #[test]
@@ -567,7 +761,7 @@ mod tests {
         assert!(
             parse(r##"{"id":"ok-id","name":"T","type":"theme","colors":{"--ground":"#000"},"script":"x"}"##).is_err()
         );
-        let newer = parse(r##"{"id":"ok-id","name":"T","type":"emulator"}"##).unwrap_err();
+        let newer = parse(r##"{"id":"ok-id","name":"T","type":"musicpack"}"##).unwrap_err();
         assert!(newer.contains("newer"));
     }
 }

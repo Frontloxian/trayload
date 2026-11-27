@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { open } from "@tauri-apps/plugin-dialog";
 import { Dialog } from "./Overlays";
 import type { EmulatorEntry, EmulatorSize, InstallProgress, UpdateInfo } from "./types";
 
@@ -50,6 +51,14 @@ export default function Emulators({ updates, onChanged }: { updates: UpdateInfo[
       .then(setItems)
       .catch((e) => setErrors((p) => ({ ...p, _list: String(e) })));
   }, []);
+
+  useEffect(() => {
+    // An emulator addon turned on or off changes this list.
+    const unAddons = listen("addons-changed", () => refresh());
+    return () => {
+      void unAddons.then((f) => f());
+    };
+  }, [refresh]);
 
   useEffect(() => {
     refresh();
@@ -140,8 +149,25 @@ export default function Emulators({ updates, onChanged }: { updates: UpdateInfo[
     }
   }
 
+  async function chooseProgram(e: EmulatorEntry) {
+    setErr(e.id, null);
+    try {
+      const picked = await open({
+        multiple: false,
+        filters: [{ name: "Program", extensions: ["exe"] }],
+        title: `Choose ${e.name}`,
+      });
+      if (typeof picked !== "string") return;
+      await invoke("set_own_program", { id: e.id, path: picked });
+    } catch (err) {
+      setErr(e.id, String(err));
+    }
+    refresh();
+    onChanged();
+  }
+
   async function uninstall(e: EmulatorEntry) {
-    const ok = window.confirm(
+    const ok = e.own || window.confirm(
       `Remove ${e.name}?\n\nThis deletes its whole folder, including any saves and settings stored there.`,
     );
     if (!ok) return;
@@ -199,6 +225,7 @@ export default function Emulators({ updates, onChanged }: { updates: UpdateInfo[
                   <strong>{e.name}</strong>
                   <div className="muted small">
                     {e.systems.join(", ")}{" "}
+                    {e.own && <span className="pill muted">From an addon</span>}{" "}
                     {e.tier === "experimental" && <span className="pill purple">Experimental</span>}
                   </div>
                 </div>
@@ -218,6 +245,8 @@ export default function Emulators({ updates, onChanged }: { updates: UpdateInfo[
                     </>
                   ) : e.leftover ? (
                     <span className="pill amber">Incomplete install</span>
+                  ) : e.own ? (
+                    <span className="pill amber">Choose a program</span>
                   ) : e.installable ? (
                     <span className="pill muted">Not installed</span>
                   ) : (
@@ -230,6 +259,16 @@ export default function Emulators({ updates, onChanged }: { updates: UpdateInfo[
                       Launch
                     </button>
                   )}
+                  {e.own && e.homepage && (
+                    <button className="btn" onClick={() => void invoke("open_emulator_homepage", { id: e.id })}>
+                      Open website
+                    </button>
+                  )}
+                  {e.own && (
+                    <button className="btn" onClick={() => void chooseProgram(e)}>
+                      {e.installed ? "Choose another…" : "Choose program…"}
+                    </button>
+                  )}
                   {e.installable && (
                     <button className="btn" disabled={busy} onClick={() => install(e)}>
                       {upd ? "Update" : e.installed ? "Reinstall" : "Install"}
@@ -237,7 +276,7 @@ export default function Emulators({ updates, onChanged }: { updates: UpdateInfo[
                   )}
                   {(e.installed || e.leftover) && (
                     <button className="btn danger" disabled={busy} onClick={() => uninstall(e)}>
-                      {e.installed ? "Uninstall" : "Remove files"}
+                      {e.own ? "Forget" : e.installed ? "Uninstall" : "Remove files"}
                     </button>
                   )}
                 </div>

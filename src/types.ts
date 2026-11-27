@@ -36,6 +36,8 @@ export interface EmulatorEntry {
   leftover?: boolean;
   tier: string | null;
   warning: string | null;
+  own: boolean;
+  homepage: string | null;
 }
 
 export interface EmulatorSize {
@@ -304,7 +306,7 @@ export interface AddonInfo {
   version: string;
   author: string;
   description: string;
-  kind: "theme" | "news";
+  kind: "theme" | "news" | "emulator";
   scheme: "dark" | "light";
   /** For a preview, true means it is already added. */
   enabled: boolean;
@@ -312,4 +314,5 @@ export interface AddonInfo {
   colors: Record<string, string>;
   feeds: { name: string; url: string }[];
   hosts: string[];
+  emulator: { system: string; program: string; homepage: string; exts: string[] } | null;
 }

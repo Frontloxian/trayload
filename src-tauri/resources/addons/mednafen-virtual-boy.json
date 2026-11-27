@@ -1,0 +1,23 @@
+{
+  "id": "mednafen-virtual-boy",
+  "name": "Virtual Boy with Mednafen",
+  "version": "1.0",
+  "author": "Trayload",
+  "description": "Play Virtual Boy games with Mednafen. Turn this on, then choose your copy of Mednafen in the Emulators tab. Trayload does not download it for you.",
+  "type": "emulator",
+  "system": {
+    "id": "vb",
+    "exts": [
+      "vb",
+      "vboy"
+    ],
+    "artRepo": "Nintendo - Virtual Boy"
+  },
+  "emulator": {
+    "name": "Mednafen",
+    "homepage": "https://mednafen.github.io/",
+    "args": [
+      "{rom}"
+    ]
+  }
+}

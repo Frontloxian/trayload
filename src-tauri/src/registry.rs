@@ -35,6 +35,9 @@ pub enum Source {
     },
     /// A fixed official download address. The version is read from the server's Last-Modified date.
     Direct { url: String },
+    /// A program the person already has and chooses themselves. Trayload downloads nothing for it.
+    /// Only addons can add one (see addons.rs); a registry file never can.
+    Own { homepage: String },
     /// Vendor download page (resolved later by the installer).
     Page {
         url: String,
@@ -142,6 +145,7 @@ fn origin(s: &Source) -> String {
         Source::Forgejo { host, repo, .. } => format!("forgejo:{}/{}", host.to_lowercase(), repo.to_lowercase()),
         Source::Direct { url } => format!("direct:{}", host_of(url)),
         Source::Page { url, .. } => format!("page:{}", host_of(url)),
+        Source::Own { .. } => "own".to_string(),
     }
 }
 
@@ -187,6 +191,7 @@ pub fn check_entries(r: &Registry) -> Result<(), String> {
                 }
             }
             Source::Direct { url } => crate::installer::check_host(url)?,
+            Source::Own { .. } => return Err(format!("{} cannot use a program of the person's own choosing", s.id)),
             Source::Page { url, asset_pattern, fallback_url } => {
                 crate::installer::check_host(url)?;
                 if let Some(f) = fallback_url {
@@ -255,10 +260,17 @@ pub fn accept_remote(text: &str, current_revision: u32) -> Result<Registry, Stri
 }
 
 pub fn revision_in_use(app: &AppHandle) -> u32 {
-    load(app).map(|r| r.revision).unwrap_or(0)
+    load_base(app).map(|r| r.revision).unwrap_or(0)
 }
 
+/// The list in use, plus the systems that turned-on emulator addons bring back.
 pub fn load(app: &AppHandle) -> Result<Registry, String> {
+    let mut reg = load_base(app)?;
+    crate::addons::extend_registry(app, &mut reg);
+    Ok(reg)
+}
+
+fn load_base(app: &AppHandle) -> Result<Registry, String> {
     if let Ok(dir) = app.path().app_local_data_dir() {
         let path = dir.join("registry.json");
         if path.exists() {

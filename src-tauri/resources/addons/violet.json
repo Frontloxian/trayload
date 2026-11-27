@@ -1,0 +1,14 @@
+{
+  "id": "violet",
+  "name": "Violet",
+  "version": "1.0",
+  "author": "Trayload",
+  "description": "Deep purple with a pink accent. Four colors; the rest are worked out.",
+  "type": "theme",
+  "colors": {
+    "--ground": "#101018",
+    "--text": "#f1eefc",
+    "--primary": "#7a3fd1",
+    "--accent": "#ff7ac6"
+  }
+}

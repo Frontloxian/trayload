@@ -49,7 +49,13 @@ export default function App() {
   // Colors from a theme addon, applied at start and whenever addons change.
   useEffect(() => {
     void refreshTheme();
-    const un = listen("addons-changed", () => void refreshTheme());
+    const un = listen("addons-changed", () => {
+      void refreshTheme();
+      // An emulator addon adds or removes a system.
+      invoke<Registry>("get_registry")
+        .then(setRegistry)
+        .catch(() => {});
+    });
     return () => {
       void un.then((f) => f());
     };

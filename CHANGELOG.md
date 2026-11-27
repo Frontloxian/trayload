@@ -6,9 +6,11 @@ Each release's notes are shown inside Trayload (after updating, and under Settin
 
 ### New
 - **Addons:** a new Addons section in Settings. Addons are small data files that change how Trayload looks or add things to read. Nothing in an addon ever runs on your PC, and Trayload shows what is inside before anything is added.
-- **Themes:** five built in (Graphite, Forest, Ember, High contrast and a light one, Daylight), and you can add your own. A theme is a list of hex colors; it only needs a background and a text color, and the rest is worked out. Light themes are supported, and the whole app follows the theme's colors. Only one theme is on at a time.
+- **Themes:** six built in (Graphite, Forest, Ember, Violet, High contrast and a light one, Daylight), and you can add your own. A theme is a list of hex colors; it only needs a background and a text color, and the rest is worked out. Light themes are supported, and the whole app follows the theme's colors. Only one theme is on at a time.
 - **News addons:** add extra RSS or Atom feeds to the News tab. Before an addon is added, Trayload lists the websites it will read, and they are only used while the addon is on.
-- **Docs:** a guide to making a theme or news addon at https://frontloxian.github.io/trayload/addons.html
+- **Violet theme:** a sixth built-in theme, purple with a pink accent.
+- **Emulator addons:** bring back PC Engine, Atari 2600, Lynx, WonderSwan, Neo Geo Pocket and Virtual Boy (more can be made as addons) by choosing your own copy of Mednafen or Stella in the Emulators tab. Trayload downloads nothing for these, and an addon can only add a console that has no built-in emulator.
+- **Docs:** a guide to making a theme, news or emulator addon at https://frontloxian.github.io/trayload/addons.html
 
 ## 1.4.0
 

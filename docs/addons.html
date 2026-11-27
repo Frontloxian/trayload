@@ -61,6 +61,25 @@
 <li>When someone adds the addon, Trayload lists every site it will read from and asks first. The sites are only used while the addon is on.</li>
 <li>Posts appear in the News tab under "community". Links open in the normal browser, only on those sites.</li>
 </ul>
+<h2>Making an emulator addon</h2>
+<p>An emulator addon brings back a console Trayload no longer ships an emulator for (PC Engine, Atari 2600, 5200, 7800, Lynx, Jaguar, Neo Geo Pocket, WonderSwan, Virtual Boy, Pokemon Mini, ColecoVision, Intellivision, Vectrex, MSX, 3DO and PC-FX). Trayload never downloads the emulator: the person chooses their own copy of the program in the Emulators tab.</p>
+<pre><code>{
+  "id": "mednafen-pc-engine",
+  "name": "PC Engine with Mednafen",
+  "type": "emulator",
+  "system": { "id": "pce", "exts": ["pce", "sgx"], "artRepo": "NEC - PC Engine - TurboGrafx 16" },
+  "emulator": {
+    "name": "Mednafen",
+    "homepage": "https://mednafen.github.io/",
+    "args": ["{rom}"]
+  }
+}</code></pre>
+<ul>
+<li><code>system.id</code> must be one of the consoles above. <code>exts</code> are the game file endings to scan for. <code>artRepo</code> is the console's folder name in libretro-thumbnails (optional, for covers).</li>
+<li><code>args</code> are the launch options; <code>{rom}</code> is replaced by the game file.</li>
+<li>Only one emulator addon can be on for each console, and an addon can never replace a built-in emulator.</li>
+<li>After turning it on: open <strong>Emulators</strong>, press <strong>Choose program…</strong> and pick the program's <code>.exe</code>, then <strong>Rescan</strong> your library. <strong>Forget</strong> only removes Trayload's link to the program, never the program itself.</li>
+</ul>
 <h2>Rules for every addon</h2>
 <ul>
 <li><code>id</code>: 2 to 40 lowercase letters, numbers or dashes. <code>name</code>: up to 60 characters. Description up to 300.</li>

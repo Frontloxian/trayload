@@ -54,6 +54,9 @@ pub struct EmulatorEntry {
     pub leftover: bool,
     pub tier: Option<String>,
     pub warning: Option<String>,
+    /// A program the person chooses themselves (from an emulator addon). Nothing is downloaded.
+    pub own: bool,
+    pub homepage: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -285,6 +288,7 @@ async fn resolve_direct(client: &reqwest::Client, url: &str) -> Result<Resolved,
 async fn resolve(client: &reqwest::Client, src: &Source) -> Result<Resolved, String> {
     match src {
         Source::Direct { url } => resolve_direct(client, url).await,
+        Source::Own { .. } => Err("this is a program you choose yourself".into()),
         Source::Github { repo, asset_pattern, version_regex } => {
             let re = RegexBuilder::new(asset_pattern)
                 .case_insensitive(true)
@@ -506,6 +510,11 @@ pub fn list_emulators(app: AppHandle) -> Result<Vec<EmulatorEntry>, String> {
         let source_ready = match &s.source {
             Source::Github { .. } | Source::Forgejo { .. } | Source::Direct { .. } => true,
             Source::Page { asset_pattern, .. } => asset_pattern.is_some(),
+            Source::Own { .. } => false,
+        };
+        let homepage = match &s.source {
+            Source::Own { homepage } => Some(homepage.clone()),
+            _ => None,
         };
         let installed = emu_dir(&app, &id).ok().and_then(|d| read_installed(&d));
         let leftover = installed.is_none() && emu_dir(&app, &id).map(|d| d.exists()).unwrap_or(false);
@@ -518,6 +527,8 @@ pub fn list_emulators(app: AppHandle) -> Result<Vec<EmulatorEntry>, String> {
             leftover,
             tier: s.tier.clone(),
             warning: s.warning.clone(),
+            own: homepage.is_some(),
+            homepage,
         });
     }
     Ok(out)
@@ -545,6 +556,9 @@ pub async fn check_updates(app: AppHandle) -> Result<Vec<UpdateInfo>, String> {
             continue;
         }
         seen.push(id.clone());
+        if matches!(s.source, Source::Own { .. }) {
+            continue;
+        }
         let Some(inst) = emu_dir(&app, &id).ok().and_then(|d| read_installed(&d)) else { continue };
         jobs.push((id, inst.version, s.source.clone()));
     }
@@ -791,6 +805,47 @@ pub(crate) fn remove_dir_robust(dir: &Path) -> Result<(), String> {
         "could not remove {} ({last}). If the emulator is still open, close it and try again.",
         dir.display()
     ))
+}
+
+/// Remembers the program the person picked for an emulator that comes from an addon.
+#[tauri::command]
+pub fn set_own_program(app: AppHandle, id: String, path: String) -> Result<(), String> {
+    let reg = registry::load(&app)?;
+    if !reg.systems.iter().any(|s| slug(&s.emulator) == id && matches!(s.source, Source::Own { .. })) {
+        return Err("That is not a program you choose yourself.".into());
+    }
+    let p = PathBuf::from(&path);
+    let is_exe = p.extension().map(|x| x.to_string_lossy().to_lowercase() == "exe").unwrap_or(false);
+    if !p.is_file() || !is_exe {
+        return Err("Choose the program's .exe file.".into());
+    }
+    let dir = emu_dir(&app, &id)?;
+    fs::create_dir_all(&dir).map_err(|x| x.to_string())?;
+    let info = InstalledInfo {
+        version: "your copy".into(),
+        asset_name: p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
+        installed_at: SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0),
+        // A full path: joining it onto the emulator's folder gives the program itself.
+        exe_rel_path: path,
+    };
+    let text = serde_json::to_string_pretty(&info).map_err(|x| x.to_string())?;
+    fs::write(dir.join(".trayload.json"), text).map_err(|x| x.to_string())
+}
+
+/// Opens the website of an emulator that comes from an addon (the address was shown when it was added).
+#[tauri::command]
+pub fn open_emulator_homepage(app: AppHandle, id: String) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let reg = registry::load(&app)?;
+    let url = reg
+        .systems
+        .iter()
+        .find_map(|s| match &s.source {
+            Source::Own { homepage } if slug(&s.emulator) == id => Some(homepage.clone()),
+            _ => None,
+        })
+        .ok_or_else(|| "That emulator has no website on file.".to_string())?;
+    app.opener().open_url(url, None::<&str>).map_err(|x| x.to_string())
 }
 
 #[tauri::command]

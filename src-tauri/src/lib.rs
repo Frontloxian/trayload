@@ -124,6 +124,8 @@ pub fn run() {
             verify::get_verification,
             verify::get_game_info,
             verify::use_official_names,
+            installer::set_own_program,
+            installer::open_emulator_homepage,
             addons::list_addons,
             addons::preview_addon,
             addons::install_addon,

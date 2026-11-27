@@ -207,7 +207,7 @@ ${rows}
 <h2>Details</h2>
 ${sections}
 <h2>Not supported right now</h2>
-<p>Trayload no longer ships an emulator for: ${retired}. Games you already added for these stay in your library, marked "no emulator installed". Community addons are planned to cover them later.</p>
+<p>Trayload no longer ships an emulator for: ${retired}. Games you already added for these stay in your library, marked "no emulator installed". Emulator addons in Settings > Addons can bring some of them back; you choose your own copy of the emulator.</p>
 <p class="muted">This page is generated from the emulator list built into Trayload (list version ${esc(registry.revision)}), so it matches what the app checks.</p>`,
 );
 
@@ -219,10 +219,10 @@ const faq = [
   ["Why does Windows warn me when I install it?", "The installer is not code-signed yet (a signing certificate costs money), so SmartScreen shows a warning for unknown publishers. Choose More info, then Run anyway. Releases are built by GitHub from the public source code."],
   ["Where does Trayload get emulators?", "Only from each emulator's official release page (GitHub, or the project's own site). Downloads from any other site are refused."],
   ["Which consoles are supported?", `See <a href="systems.html">Systems and BIOS</a>. It lists every console, its emulator and what it needs.`],
-  ["What happened to RetroArch?", "Trayload used to run some older consoles through RetroArch. It was dropped because BIOS setup was awkward and individual emulators are easier to manage. Sega consoles moved to their own emulators (ares and Ymir). The other consoles are planned to come back through community addons. Games you already added stay in your library."],
+  ["What happened to RetroArch?", "Trayload used to run some older consoles through RetroArch. It was dropped because BIOS setup was awkward and individual emulators are easier to manage. Sega consoles moved to their own emulators (ares and Ymir). The other consoles can come back through emulator addons. Games you already added stay in your library."],
   ["Does Trayload copy my games?", "Games you drag onto the window are copied into the games folder, one folder per console, and your originals are left alone. Folders you add with Add folder are scanned in place. Existing games can be brought into the games folder from Settings, as a copy or a move."],
   ["What does 'Delete permanently' do?", "It removes every trace of a game from Trayload: the entry, cover, play time, favorite and collections. Files in Trayload's games folder go to the Recycle Bin (games that were moved in go back to where they came from). Files anywhere else are never touched."],
-  ["Can I use an emulator that is not on the list?", "Not yet. Addons that add emulators and themes are planned for a later version."],
+  ["Can I use an emulator that is not on the list?", "For the older consoles Trayload no longer ships an emulator for (PC Engine, Atari, Lynx, Jaguar and similar), yes: turn on an emulator addon in Settings > Addons and choose your own copy of the program in the Emulators tab. Other systems are not supported this way yet."],
   ["Does it work on Mac or Linux?", "Not at the moment. Trayload is Windows-only."],
   ["How do I back up my saves?", "In Settings, use the backup section to copy saves, save states and emulator settings to a USB drive or any folder you pick."],
   ["How do I uninstall it?", `Use Windows "Installed apps". Trayload's data (library, covers, emulators, logs) is in <code>%LOCALAPPDATA%\\com.loxianthepeak.trayload</code> and your games folder is under <code>Documents\\Trayload</code>. Neither is deleted automatically, so you can remove them by hand if you want everything gone.`],
@@ -239,7 +239,7 @@ const trouble = [
   ["Windows blocks or warns about the installer", "That is SmartScreen, because the installer is not code-signed. Choose <strong>More info</strong>, then <strong>Run anyway</strong>. If your antivirus quarantines an emulator after it is installed, add Trayload's emulator folder (<code>%LOCALAPPDATA%\\com.loxianthepeak.trayload\\emulators</code>) to its exclusions. Emulators are sometimes flagged wrongly."],
   ["An emulator will not install, or says no matching download", "Emulators sometimes rename their download files. Open <strong>Settings</strong>, then <strong>Online updates</strong> and click <strong>Check now</strong>, because a fixed list may already be available. If it still fails, open an issue with the name of the emulator and the message you see."],
   ["A game does not start", "1) Check the <strong>Setup checklist</strong> for missing BIOS or firmware. 2) Make sure the emulator is installed (Emulators tab). 3) Open <strong>Settings</strong>, then <strong>Open log folder</strong> to see what happened. 4) Try the game directly in the emulator to tell whether the problem is the game file or Trayload."],
-  ["The game page says \"no emulator installed\"", "Trayload no longer has an emulator for that console (for example PC Engine or Atari, which RetroArch used to cover). The game stays in your library. Community addons are planned to cover these consoles."],
+  ["The game page says \"no emulator installed\"", "Trayload no longer has an emulator for that console (for example PC Engine or Atari, which RetroArch used to cover). The game stays in your library. Turn on an emulator addon in Settings > Addons (for example PC Engine with Mednafen), then choose your own copy of the program in the Emulators tab."],
   ["Trayload asks which console a file is for", "Some file types (like <code>.iso</code>, <code>.bin</code> or <code>.chd</code>) are used by several consoles and cannot always be recognised. Pick the console once and Trayload remembers. A folder named after the console (for example <code>PlayStation</code>) also helps it decide."],
   ["A game shows as missing", "Trayload cannot find the file where it was last seen, for example because a drive is disconnected or the file moved. Reconnect the drive or put the file back, then press <strong>Rescan</strong>."],
   ["Copying games stops with a space error", "Trayload checks free disk space before it copies. Free some space, or change the games folder to a drive with more room in <strong>Settings</strong>, then drop the games again. Anything already copied is kept, and identical files are skipped."],
@@ -322,6 +322,25 @@ ${THEME_VARS.map(([k, d]) => `<tr><td><code>${k}</code></td><td>${d}</td></tr>`)
 <li>Addresses must be plain <code>https</code> addresses of a public website. No ports, no logins, no IP addresses.</li>
 <li>When someone adds the addon, Trayload lists every site it will read from and asks first. The sites are only used while the addon is on.</li>
 <li>Posts appear in the News tab under "community". Links open in the normal browser, only on those sites.</li>
+</ul>
+<h2>Making an emulator addon</h2>
+<p>An emulator addon brings back a console Trayload no longer ships an emulator for (PC Engine, Atari 2600, 5200, 7800, Lynx, Jaguar, Neo Geo Pocket, WonderSwan, Virtual Boy, Pokemon Mini, ColecoVision, Intellivision, Vectrex, MSX, 3DO and PC-FX). Trayload never downloads the emulator: the person chooses their own copy of the program in the Emulators tab.</p>
+<pre><code>{
+  "id": "mednafen-pc-engine",
+  "name": "PC Engine with Mednafen",
+  "type": "emulator",
+  "system": { "id": "pce", "exts": ["pce", "sgx"], "artRepo": "NEC - PC Engine - TurboGrafx 16" },
+  "emulator": {
+    "name": "Mednafen",
+    "homepage": "https://mednafen.github.io/",
+    "args": ["{rom}"]
+  }
+}</code></pre>
+<ul>
+<li><code>system.id</code> must be one of the consoles above. <code>exts</code> are the game file endings to scan for. <code>artRepo</code> is the console's folder name in libretro-thumbnails (optional, for covers).</li>
+<li><code>args</code> are the launch options; <code>{rom}</code> is replaced by the game file.</li>
+<li>Only one emulator addon can be on for each console, and an addon can never replace a built-in emulator.</li>
+<li>After turning it on: open <strong>Emulators</strong>, press <strong>Choose program…</strong> and pick the program's <code>.exe</code>, then <strong>Rescan</strong> your library. <strong>Forget</strong> only removes Trayload's link to the program, never the program itself.</li>
 </ul>
 <h2>Rules for every addon</h2>
 <ul>

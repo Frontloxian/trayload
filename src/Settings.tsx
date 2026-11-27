@@ -809,8 +809,8 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
         <h2>Addons</h2>
         <p className="muted">
           Addons change how Trayload looks or add things to read. They are plain data files: nothing in an addon ever
-          runs on your PC. Themes change the colors, and news addons add feeds to the News tab. Only one theme can be on
-          at a time.
+          runs on your PC. Themes change the colors, news addons add feeds to the News tab, and emulator addons bring back a console by
+          letting you choose your own copy of an emulator. Only one theme can be on at a time.
         </p>
         <div className="row wrap">
           <button className="btn" onClick={() => void pickAddon(false)}>
@@ -838,7 +838,7 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
                   <strong>{a.name}</strong>
                 </label>
                 <span className="muted small">
-                  {a.kind === "theme" ? "Theme" : "News"}
+                  {a.kind === "theme" ? "Theme" : a.kind === "emulator" ? "Emulator" : "News"}
                   {a.version ? ` · ${a.version}` : ""}
                   {a.author ? ` · ${a.author}` : ""}
                   {a.bundled ? " · built in" : ""}
@@ -853,6 +853,13 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
                 </div>
               )}
               {a.kind === "news" && <p className="muted small">Reads news from: {a.hosts.join(", ")}</p>}
+              {a.kind === "emulator" && a.emulator && (
+                <p className="muted small">
+                  Adds {a.emulator.system.toUpperCase()} games ({a.emulator.exts.map((x) => "." + x).join(" ")}) using your
+                  own copy of {a.emulator.program}. Website: {a.emulator.homepage}. After turning it on, choose the program in
+                  the Emulators tab, then Rescan your library.
+                </p>
+              )}
               {!a.bundled && (
                 <button
                   className="btn small"
@@ -1005,11 +1012,18 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
       {addonPrev && (
         <Dialog title={`Add "${addonPrev.info.name}"?`} onClose={() => setAddonPrev(null)}>
           <p className="muted small">
-            {addonPrev.info.kind === "theme" ? "Theme" : "News addon"}
+            {addonPrev.info.kind === "theme" ? "Theme" : addonPrev.info.kind === "emulator" ? "Emulator addon" : "News addon"}
             {addonPrev.info.version ? ` · ${addonPrev.info.version}` : ""}
             {addonPrev.info.author ? ` · by ${addonPrev.info.author}` : ""}
           </p>
           {addonPrev.info.description && <p>{addonPrev.info.description}</p>}
+          {addonPrev.info.kind === "emulator" && addonPrev.info.emulator && (
+            <p className="muted small">
+              Adds {addonPrev.info.emulator.system.toUpperCase()} games ({addonPrev.info.emulator.exts.map((x) => "." + x).join(" ")}) that
+              start in {addonPrev.info.emulator.program}. Trayload downloads nothing: you choose your own copy of the program, which
+              Trayload then starts with the game. Website: {addonPrev.info.emulator.homepage}
+            </p>
+          )}
           {addonPrev.info.kind === "news" && (
             <>
               <p>
