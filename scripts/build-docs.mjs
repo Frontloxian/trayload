@@ -101,7 +101,6 @@ const SHOTS = [
   ["game.png", "A game page with file check and info"],
   ["emulators.png", "Install and update emulators"],
   ["setup.png", "BIOS and firmware checklist"],
-  ["addons.png", "Themes, emulators and news feeds as addons"],
 ];
 function gallery() {
   const have = SHOTS.filter(([f]) => existsSync(`docs/screenshots/${f}`));
