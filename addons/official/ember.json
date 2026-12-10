@@ -1,0 +1,23 @@
+{
+  "id": "ember",
+  "name": "Ember",
+  "version": "1.0",
+  "author": "Trayload",
+  "description": "Warm dark brown with an orange accent.",
+  "type": "theme",
+  "colors": {
+    "--ground": "#140d0b",
+    "--sidebar": "#1a110e",
+    "--panel": "#211511",
+    "--border": "#3a241c",
+    "--text": "#f7ece6",
+    "--muted": "#b39485",
+    "--primary": "#c2501b",
+    "--accent": "#ff9a62",
+    "--active": "#3a2118",
+    "--glow": "#ff9a6226",
+    "--card-top": "#2a1912",
+    "--card-bottom": "#20130e",
+    "--line": "#442a20"
+  }
+}

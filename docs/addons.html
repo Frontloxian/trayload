@@ -10,7 +10,7 @@
 <body>
 <header>
   <a class="brand" href="index.html">Trayload</a>
-  <nav aria-label="Main"><a href="index.html">Home</a><a href="getting-started.html">Getting started</a><a href="systems.html">Systems and BIOS</a><a href="faq.html">FAQ</a><a href="troubleshooting.html">Troubleshooting</a><a href="addons.html" aria-current="page">Addons</a></nav>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="getting-started.html">Getting started</a><a href="systems.html">Systems and BIOS</a><a href="faq.html">FAQ</a><a href="troubleshooting.html">Troubleshooting</a><a href="addons.html" aria-current="page">Addons</a><a href="downloads.html">Addon downloads</a></nav>
 </header>
 <main>
 <h1>Addons</h1>
@@ -19,9 +19,9 @@
 <h2>Using addons</h2>
 <ol>
 <li>Open <strong>Settings</strong>, then <strong>Addons</strong>.</li>
-<li>Five themes are built in, including a light one (Daylight). Tick one to switch to it. Only one theme can be on at a time.</li>
-<li>To add one, press <strong>Add addon file…</strong> (a <code>.zip</code> or <code>.json</code>) or <strong>Add addon folder…</strong>. Trayload shows what is inside before anything is added.</li>
-<li>Untick an addon to turn it off, or press <strong>Remove</strong> to delete it.</li>
+<li>Trayload comes with no addons. Download one from the <a href="downloads.html">Addon downloads</a> page (made by the Trayload project or by the community).</li>
+<li>Press <strong>Add addon file…</strong> (a <code>.zip</code> or <code>.json</code>) or <strong>Add addon folder…</strong>. Trayload shows what is inside before anything is added.</li>
+<li>Addons are grouped into Themes, Emulators and News feeds. Tick one to turn it on; only one theme can be on at a time. Untick to turn it off, or press <strong>Remove</strong> to delete it.</li>
 </ol>
 <h2>Making a theme</h2>
 <p>Create a file called <code>addon.json</code>:</p>
@@ -44,7 +44,7 @@
 <tr><td><code>--ground</code></td><td>page background</td></tr><tr><td><code>--sidebar</code></td><td>left menu background</td></tr><tr><td><code>--panel</code></td><td>boxes and cards</td></tr><tr><td><code>--border</code></td><td>borders</td></tr><tr><td><code>--text</code></td><td>main text</td></tr><tr><td><code>--muted</code></td><td>grey helper text</td></tr><tr><td><code>--primary</code></td><td>main buttons</td></tr><tr><td><code>--accent</code></td><td>highlights and links</td></tr><tr><td><code>--active</code></td><td>selected menu item</td></tr><tr><td><code>--glow</code></td><td>soft glow behind the page</td></tr><tr><td><code>--card-top</code></td><td>top of game cards</td></tr><tr><td><code>--card-bottom</code></td><td>bottom of game cards</td></tr><tr><td><code>--line</code></td><td>thin divider lines</td></tr>
 </tbody></table>
 <h3>Light themes</h3>
-<p>Add <code>"scheme": "light"</code> next to <code>"type"</code> for a light theme, so scroll bars and form controls match. Everything else in the app follows your colors, including buttons, filters, warnings and dialogs. The built-in <em>Daylight</em> theme is a short example. The warning, success and error colors are adjusted automatically for light themes.</p>
+<p>Add <code>"scheme": "light"</code> next to <code>"type"</code> for a light theme, so scroll bars and form controls match. Everything else in the app follows your colors, including buttons, filters, warnings and dialogs. The <em>Daylight</em> theme on the downloads page is a short example. The warning, success and error colors are adjusted automatically for light themes.</p>
 <p class="muted">Tip: if a part of the app is hard to read in your theme, make <code>--text</code> and <code>--ground</code> further apart.</p>
 <h2>Making a news addon</h2>
 <pre><code>{

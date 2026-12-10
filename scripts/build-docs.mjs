@@ -3,7 +3,7 @@
 // The "Systems and BIOS" page is generated from src-tauri/resources/emulators.json,
 // so it always matches what the app checks. Edit the other pages in this file.
 
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, copyFileSync } from "node:fs";
 
 const REPO = "https://github.com/Frontloxian/trayload";
 const registry = JSON.parse(readFileSync("src-tauri/resources/emulators.json", "utf8"));
@@ -23,6 +23,7 @@ const PAGES = [
   ["faq.html", "FAQ"],
   ["troubleshooting.html", "Troubleshooting"],
   ["addons.html", "Addons"],
+  ["downloads.html", "Addon downloads"],
 ];
 
 function layout(file, title, body) {
@@ -281,9 +282,9 @@ write(
 <h2>Using addons</h2>
 <ol>
 <li>Open <strong>Settings</strong>, then <strong>Addons</strong>.</li>
-<li>Five themes are built in, including a light one (Daylight). Tick one to switch to it. Only one theme can be on at a time.</li>
-<li>To add one, press <strong>Add addon file…</strong> (a <code>.zip</code> or <code>.json</code>) or <strong>Add addon folder…</strong>. Trayload shows what is inside before anything is added.</li>
-<li>Untick an addon to turn it off, or press <strong>Remove</strong> to delete it.</li>
+<li>Trayload comes with no addons. Download one from the <a href="downloads.html">Addon downloads</a> page (made by the Trayload project or by the community).</li>
+<li>Press <strong>Add addon file…</strong> (a <code>.zip</code> or <code>.json</code>) or <strong>Add addon folder…</strong>. Trayload shows what is inside before anything is added.</li>
+<li>Addons are grouped into Themes, Emulators and News feeds. Tick one to turn it on; only one theme can be on at a time. Untick to turn it off, or press <strong>Remove</strong> to delete it.</li>
 </ol>
 <h2>Making a theme</h2>
 <p>Create a file called <code>addon.json</code>:</p>
@@ -306,7 +307,7 @@ write(
 ${THEME_VARS.map(([k, d]) => `<tr><td><code>${k}</code></td><td>${d}</td></tr>`).join("")}
 </tbody></table>
 <h3>Light themes</h3>
-<p>Add <code>"scheme": "light"</code> next to <code>"type"</code> for a light theme, so scroll bars and form controls match. Everything else in the app follows your colors, including buttons, filters, warnings and dialogs. The built-in <em>Daylight</em> theme is a short example. The warning, success and error colors are adjusted automatically for light themes.</p>
+<p>Add <code>"scheme": "light"</code> next to <code>"type"</code> for a light theme, so scroll bars and form controls match. Everything else in the app follows your colors, including buttons, filters, warnings and dialogs. The <em>Daylight</em> theme on the downloads page is a short example. The warning, success and error colors are adjusted automatically for light themes.</p>
 <p class="muted">Tip: if a part of the app is hard to read in your theme, make <code>--text</code> and <code>--ground</code> further apart.</p>
 <h2>Making a news addon</h2>
 <pre><code>{
@@ -350,4 +351,60 @@ ${THEME_VARS.map(([k, d]) => `<tr><td><code>${k}</code></td><td>${d}</td></tr>`)
 </ul>`,
 );
 
-console.log("Docs written to ./docs (" + (PAGES.length + 1) + " files plus style.css)");
+// ---------- addon downloads (generated from the addons/ folder) ----------
+function readAddons(sub) {
+  const dir = `addons/${sub}`;
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((f) => ({ file: f, sub, m: JSON.parse(readFileSync(`${dir}/${f}`, "utf8")) }));
+}
+mkdirSync("docs/addons", { recursive: true });
+const groups = [
+  ["theme", "Themes", "Change the colors of the whole app."],
+  ["emulator", "Emulators", "Bring back an older console. You choose your own copy of the emulator: Trayload never downloads it."],
+  ["news", "News feeds", "Extra feeds for the News tab."],
+];
+function section(sub, label) {
+  const all = readAddons(sub);
+  all.forEach((a) => copyFileSync(`addons/${sub}/${a.file}`, `docs/addons/${a.file}`));
+  let html = "";
+  for (const [kind, title, hint] of groups) {
+    const list = all.filter((a) => a.m.type === kind);
+    html += `<h3>${title}</h3><p class="muted">${hint}</p>`;
+    if (!list.length) {
+      html += `<p class="muted">Nothing here yet.</p>`;
+      continue;
+    }
+    html += `<table><thead><tr><th>Name</th><th>What it does</th><th>Download</th></tr></thead><tbody>`;
+    for (const { file, m } of list) {
+      const sw =
+        kind === "theme"
+          ? ["--ground", "--panel", "--primary", "--accent", "--text"]
+              .map((k) => `<i style="display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:3px;border:1px solid #555;background:${esc(m.colors?.[k] ?? m.colors?.["--ground"] ?? "#000")}"></i>`)
+              .join("")
+          : "";
+      const extra =
+        kind === "emulator"
+          ? ` Needs your own copy of ${esc(m.emulator?.name)} (<a href="${esc(m.emulator?.homepage)}">website</a>).`
+          : "";
+      html += `<tr><td><strong>${esc(m.name)}</strong><br>${sw}${m.author ? `<span class="muted">by ${esc(m.author)}</span>` : ""}</td><td>${esc(m.description || "")}${extra}</td><td><a href="addons/${esc(file)}" download>${esc(file)}</a></td></tr>`;
+    }
+    html += `</tbody></table>`;
+  }
+  return `<h2>${label}</h2>${html}`;
+}
+write(
+  "downloads.html",
+  "Addon downloads",
+  `<h1>Addon downloads</h1>
+<p class="lead">Optional addons for Trayload. Trayload itself comes with none.</p>
+<p class="note">Each one is a single data file. Nothing in it runs on your PC, and Trayload shows what is inside before it is added. To use one: download the file, then in Trayload open <strong>Settings &gt; Addons &gt; Add addon file…</strong>. (Right-click a link and choose "Save link as…" if your browser opens the file instead.)</p>
+${section("official", "Made by the Trayload project")}
+${section("community", "Made by the community")}
+<h2>Share your own</h2>
+<p>Anyone can make an addon (see the <a href="addons.html">guide</a>) and share it as a file. To have it listed here, open a pull request on <a href="${REPO}">GitHub</a> that adds one <code>.json</code> file to <code>addons/community/</code>. Every file is checked automatically against the same rules Trayload uses. Community addons are made by other people, so look at what an addon contains (Trayload shows you) before turning it on.</p>`,
+);
+
+console.log("Docs written to ./docs (" + (PAGES.length + 1) + " pages plus style.css)");

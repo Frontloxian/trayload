@@ -1,0 +1,23 @@
+{
+  "id": "high-contrast",
+  "name": "High contrast",
+  "version": "1.0",
+  "author": "Trayload",
+  "description": "Black and white with a yellow accent, for easier reading.",
+  "type": "theme",
+  "colors": {
+    "--ground": "#000000",
+    "--sidebar": "#000000",
+    "--panel": "#0a0a0a",
+    "--border": "#ffffff",
+    "--text": "#ffffff",
+    "--muted": "#d0d0d0",
+    "--primary": "#0040d0",
+    "--accent": "#ffd400",
+    "--active": "#1a1a1a",
+    "--glow": "#ffd4001f",
+    "--card-top": "#0a0a0a",
+    "--card-bottom": "#000000",
+    "--line": "#ffffff"
+  }
+}

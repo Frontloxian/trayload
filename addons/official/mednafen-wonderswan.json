@@ -1,0 +1,23 @@
+{
+  "id": "mednafen-wonderswan",
+  "name": "WonderSwan with Mednafen",
+  "version": "1.0",
+  "author": "Trayload",
+  "description": "Play WonderSwan games with Mednafen. Turn this on, then choose your copy of Mednafen in the Emulators tab. Trayload does not download it for you.",
+  "type": "emulator",
+  "system": {
+    "id": "wswan",
+    "exts": [
+      "ws",
+      "wsc"
+    ],
+    "artRepo": "Bandai - WonderSwan"
+  },
+  "emulator": {
+    "name": "Mednafen",
+    "homepage": "https://mednafen.github.io/",
+    "args": [
+      "{rom}"
+    ]
+  }
+}

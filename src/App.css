@@ -389,6 +389,8 @@ ul.plain {
 .cover-choice img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #0003; border-radius: 6px; }
 
 /* Addons (M24) */
+.addon-group { margin-top: 18px; }
+.addon-group h3 { margin: 0 0 2px; font-size: 15px; }
 .addon-list { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 10px; }
 .addon { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
 .addon-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }

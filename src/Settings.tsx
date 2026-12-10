@@ -808,9 +808,8 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
       <section className="section" data-group="addons">
         <h2>Addons</h2>
         <p className="muted">
-          Addons change how Trayload looks or add things to read. They are plain data files: nothing in an addon ever
-          runs on your PC. Themes change the colors, news addons add feeds to the News tab, and emulator addons bring back a console by
-          letting you choose your own copy of an emulator. Only one theme can be on at a time.
+          Addons are plain data files made by the Trayload project and by the community. Nothing in an addon ever
+          runs on your PC, and Trayload shows what is inside before anything is added.
         </p>
         <div className="row wrap">
           <button className="btn" onClick={() => void pickAddon(false)}>
@@ -821,8 +820,21 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
           </button>
         </div>
         {addonErr && <p className="error small">{addonErr}</p>}
-        <ul className="addon-list">
-          {addons.map((a) => (
+        {([
+          ["theme", "Themes", "Change the colors of the whole app. Only one can be on at a time."],
+          ["emulator", "Emulators", "Bring back a console by choosing your own copy of an emulator. Trayload downloads nothing."],
+          ["news", "News feeds", "Add extra feeds to the News tab."],
+        ] as const).map(([kind, title, hint]) => {
+          const list = addons.filter((a) => a.kind === kind);
+          return (
+            <div key={kind} className="addon-group">
+              <h3>{title}</h3>
+              <p className="muted small">{hint}</p>
+              {list.length === 0 ? (
+                <p className="muted small">None added yet.</p>
+              ) : (
+                <ul className="addon-list">
+            {list.map((a) => (
             <li key={a.id} className="addon">
               <div className="addon-head">
                 <label>
@@ -872,10 +884,16 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
                 </button>
               )}
             </li>
-          ))}
-        </ul>
+            ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
         <p className="muted small">
-          Want to make one? The docs site has a short guide: https://frontloxian.github.io/trayload/addons.html
+          Trayload comes with no addons. Download ones made by the Trayload project or by the community from
+          https://frontloxian.github.io/trayload/downloads.html, then add the file here. Want to make one? See
+          https://frontloxian.github.io/trayload/addons.html
         </p>
       </section>
 

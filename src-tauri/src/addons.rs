@@ -21,20 +21,9 @@ use tauri::{AppHandle, Emitter, Manager};
 
 const MAX_MANIFEST: u64 = 256 * 1024;
 
-const BUNDLED: &[&str] = &[
-    include_str!("../resources/addons/graphite.json"),
-    include_str!("../resources/addons/forest.json"),
-    include_str!("../resources/addons/ember.json"),
-    include_str!("../resources/addons/high-contrast.json"),
-    include_str!("../resources/addons/daylight.json"),
-    include_str!("../resources/addons/violet.json"),
-    include_str!("../resources/addons/mednafen-pc-engine.json"),
-    include_str!("../resources/addons/mednafen-lynx.json"),
-    include_str!("../resources/addons/mednafen-wonderswan.json"),
-    include_str!("../resources/addons/mednafen-neo-geo-pocket.json"),
-    include_str!("../resources/addons/mednafen-virtual-boy.json"),
-    include_str!("../resources/addons/stella-atari-2600.json"),
-];
+/// Trayload ships with no addons. Ours are optional downloads on the docs site,
+/// and everything else comes from the community.
+const BUNDLED: &[&str] = &[];
 
 /// The systems an emulator addon may bring back: the ones Trayload has no emulator for.
 const RETIRED_IDS: &[&str] = &[
@@ -660,22 +649,31 @@ mod tests {
     }
 
     #[test]
-    fn built_in_addons_are_all_valid() {
-        for t in BUNDLED {
-            let m = parse(t).unwrap();
-            if m.kind == "theme" {
-                assert!(
-                    m.colors.contains_key("--ground") && m.colors.contains_key("--text"),
-                    "{}",
-                    m.id
-                );
+    fn every_addon_in_the_repo_folder_is_valid() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("addons");
+        let mut ids: Vec<String> = Vec::new();
+        for sub in ["official", "community"] {
+            let Ok(rd) = fs::read_dir(root.join(sub)) else { continue };
+            for f in rd.filter_map(Result::ok).map(|x| x.path()) {
+                if f.extension().and_then(|x| x.to_str()) != Some("json") {
+                    continue;
+                }
+                let text = fs::read_to_string(&f).unwrap();
+                let m = parse(&text).unwrap_or_else(|er| panic!("{}: {er}", f.display()));
+                if m.kind == "theme" {
+                    assert!(
+                        m.colors.contains_key("--ground") && m.colors.contains_key("--text"),
+                        "{}",
+                        m.id
+                    );
+                }
+                ids.push(m.id);
             }
         }
-        let ids: Vec<String> = BUNDLED.iter().map(|t| parse(t).unwrap().id).collect();
         let mut sorted = ids.clone();
         sorted.sort();
         sorted.dedup();
-        assert_eq!(ids.len(), sorted.len(), "built-in ids must be unique");
+        assert_eq!(ids.len(), sorted.len(), "addon ids must be unique");
     }
 
     #[test]

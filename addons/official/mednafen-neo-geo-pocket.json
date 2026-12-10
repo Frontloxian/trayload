@@ -1,0 +1,23 @@
+{
+  "id": "mednafen-neo-geo-pocket",
+  "name": "Neo Geo Pocket with Mednafen",
+  "version": "1.0",
+  "author": "Trayload",
+  "description": "Play Neo Geo Pocket games with Mednafen. Turn this on, then choose your copy of Mednafen in the Emulators tab. Trayload does not download it for you.",
+  "type": "emulator",
+  "system": {
+    "id": "ngp",
+    "exts": [
+      "ngp",
+      "ngc"
+    ],
+    "artRepo": "SNK - Neo Geo Pocket"
+  },
+  "emulator": {
+    "name": "Mednafen",
+    "homepage": "https://mednafen.github.io/",
+    "args": [
+      "{rom}"
+    ]
+  }
+}
