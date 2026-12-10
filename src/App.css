@@ -121,6 +121,14 @@ h1 { margin: 0; font-size: 26px; }
 
 .group { font-size: 15px; margin: 20px 0 8px; color: var(--muted); font-weight: 600; }
 .setup-grid { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); align-items: start; }
+.card-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.linklike { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; }
+.linklike:hover { color: var(--text); }
+.ok-note { color: var(--ok, #7ee2a8); margin: 8px 0; }
+.snap-head { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; }
+.snap-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.snap-list li { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--inset, transparent); }
+.snap-actions { display: flex; gap: 6px; }
 .setup-head { grid-template-columns: 1fr auto; }
 .setup-intro { margin: 8px 0 4px; line-height: 1.5; }
 .setup-items { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }

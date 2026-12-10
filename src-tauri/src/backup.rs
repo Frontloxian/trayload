@@ -45,24 +45,24 @@ pub struct Progress {
 }
 
 /// One emulator install whose data we know how to find.
-struct Source {
-    key: String,
-    name: String,
-    base: PathBuf,
-    rels: Vec<String>,
+pub(crate) struct Source {
+    pub(crate) key: String,
+    pub(crate) name: String,
+    pub(crate) base: PathBuf,
+    pub(crate) rels: Vec<String>,
 }
 
 fn safe_rel(p: &str) -> bool {
     !p.is_empty() && Path::new(p).components().all(|c| matches!(c, Component::Normal(_)))
 }
 
-fn now() -> u64 {
+pub(crate) fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
 /// Installed emulators that declare backup paths, merged by the folder they live in
 /// (all systems that share one emulator, for example).
-fn sources(app: &AppHandle) -> Result<Vec<Source>, String> {
+pub(crate) fn sources(app: &AppHandle) -> Result<Vec<Source>, String> {
     let reg = registry::load(app)?;
     let root = installer::emulators_dir(app)?;
     let canon_root = fs::canonicalize(&root).unwrap_or(root.clone());
@@ -91,7 +91,7 @@ fn sources(app: &AppHandle) -> Result<Vec<Source>, String> {
     Ok(map.into_values().collect())
 }
 
-fn walk_files(p: &Path, out: &mut Vec<PathBuf>, depth: usize) {
+pub(crate) fn walk_files(p: &Path, out: &mut Vec<PathBuf>, depth: usize) {
     let Ok(meta) = fs::symlink_metadata(p) else { return };
     if meta.file_type().is_symlink() || depth > 14 {
         return;
@@ -126,7 +126,7 @@ fn copy_file(src: &Path, dst: &Path) -> Result<bool, String> {
 }
 
 /// All files of one source that exist right now, as (absolute path, path relative to base).
-fn source_files(s: &Source) -> Vec<(PathBuf, PathBuf)> {
+pub(crate) fn source_files(s: &Source) -> Vec<(PathBuf, PathBuf)> {
     let mut out = vec![];
     for r in &s.rels {
         let mut found = vec![];

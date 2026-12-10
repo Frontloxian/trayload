@@ -77,6 +77,7 @@ h2{margin:1.8em 0 .4em;font-size:1.4rem}
 h3{margin:1.4em 0 .3em;font-size:1.1rem}
 .lead{font-size:1.15rem;color:var(--muted)}
 .btn{display:inline-block;background:var(--accent);color:#08101f;padding:10px 18px;border-radius:8px;font-weight:600;text-decoration:none}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0}.shots figure{margin:0}.shots img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;display:block}.shots figcaption{color:var(--muted);font-size:.9rem;margin-top:4px}
 .card,.system{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:14px 0}
 .note{border-left:3px solid var(--warn);padding:6px 14px;background:#1a1810;border-radius:4px;color:#e8d9b8}
 .muted{color:var(--muted)}
@@ -95,6 +96,21 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:18px 24px;tex
 writeFileSync("docs/.nojekyll", "");
 
 // ---------- home ----------
+const SHOTS = [
+  ["library.png", "The library"],
+  ["game.png", "A game page with file check and info"],
+  ["emulators.png", "Install and update emulators"],
+  ["setup.png", "BIOS and firmware checklist"],
+  ["addons.png", "Themes, emulators and news feeds as addons"],
+];
+function gallery() {
+  const have = SHOTS.filter(([f]) => existsSync(`docs/screenshots/${f}`));
+  if (!have.length) return "";
+  return `<div class="shots">${have
+    .map(([f, t]) => `<figure><a href="screenshots/${f}"><img src="screenshots/${f}" alt="${esc(t)}" loading="lazy"></a><figcaption>${esc(t)}</figcaption></figure>`)
+    .join("")}</div>`;
+}
+
 write(
   "index.html",
   "Trayload",
@@ -109,7 +125,7 @@ write(
 <li><strong>Stays up to date.</strong> "Update ready" badges, optional automatic updates, and a News tab for emulator releases.</li>
 </ul>
 </div>
-<p class="note">Trayload does not provide, host or link game ROMs, BIOS files, firmware or encryption keys. You supply those yourself from games and consoles you own.</p>
+${gallery()}<p class="note">Trayload does not provide, host or link game ROMs, BIOS files, firmware or encryption keys. You supply those yourself from games and consoles you own.</p>
 <h2>Where to go next</h2>
 <ul>
 <li><a href="getting-started.html">Getting started</a>: your first game in five minutes</li>
@@ -148,6 +164,7 @@ write(
 <h2>Handy things</h2>
 <ul>
 <li>Press <code>?</code> for the keyboard shortcuts. A controller can move around the app too.</li>
+<li><strong>Saves</strong> shows what each installed emulator keeps (saves, save states, settings). Press <strong>Snapshot now</strong> to copy it, and <strong>Restore</strong> to put a snapshot back. Trayload makes a safety copy before every restore and never deletes files.</li>
 <li><strong>Settings</strong> has covers (optional SteamGridDB key), music, backups to a USB drive or any folder, online updates and the games folder.</li>
 <li>Trayload updates itself: an update banner appears when a new version is out, with release notes.</li>
 </ul>`,
@@ -225,7 +242,7 @@ const faq = [
   ["What does 'Delete permanently' do?", "It removes every trace of a game from Trayload: the entry, cover, play time, favorite and collections. Files in Trayload's games folder go to the Recycle Bin (games that were moved in go back to where they came from). Files anywhere else are never touched."],
   ["Can I use an emulator that is not on the list?", "For the older consoles Trayload no longer ships an emulator for (PC Engine, Atari, Lynx, Jaguar and similar), yes: turn on an emulator addon in Settings > Addons and choose your own copy of the program in the Emulators tab. Other systems are not supported this way yet."],
   ["Does it work on Mac or Linux?", "Not at the moment. Trayload is Windows-only."],
-  ["How do I back up my saves?", "In Settings, use the backup section to copy saves, save states and emulator settings to a USB drive or any folder you pick."],
+  ["How do I back up my saves?", "For a copy on this PC, open the Saves tab and press Snapshot now for the emulator. For a copy somewhere else, use the backup section in Settings to copy saves, save states and emulator settings to a USB drive or any folder you pick."],
   ["How do I uninstall it?", `Use Windows "Installed apps". Trayload's data (library, covers, emulators, logs) is in <code>%LOCALAPPDATA%\\com.loxianthepeak.trayload</code> and your games folder is under <code>Documents\\Trayload</code>. Neither is deleted automatically, so you can remove them by hand if you want everything gone.`],
 ];
 write(

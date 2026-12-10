@@ -14,11 +14,12 @@ Small releases, roughly one every few weeks. Each release gets a `## x.y.z` sect
 | **1.2.0** | Library tools | Move existing games into the games folder (see below), Install all, smart collections, music skip and shuffle with a "Now playing" toast, an About and Credits page |
 | **1.3.0** | Keeps itself working | Hosted registry (fix a broken emulator download without a new app release), the docs site (getting started, BIOS checklist per system, FAQ, troubleshooting), optional desktop notifications for major emulator releases, per-game compatibility notes |
 | **1.4.0** | Know your games | Settings page reorganised into sections with search, ROM verification against No-Intro and Redump lists, release year, developer and genre info, manual cover picker, region and version grouping |
-| **1.5.0** | Addons and play features (build order: M24 addons, themes and news feeds; emulator addons (done in M25, with the Violet theme); then music packs; saves and save states; controller layouts, screenshots and shader presets) | Data-only addons (themes, emulator profiles, extra news feeds, music packs), saves and save-state manager, controller layouts per system, screenshot gallery, CRT and shader presets |
+| **1.5.0** | Addons and play features (build order: M24 addons, themes and news feeds; emulator addons (done in M25, with the Violet theme); then music packs; saves and save states (Saves tab, done in M26); controller layouts, screenshots and shader presets) | Data-only addons (themes, emulator profiles, extra news feeds, music packs), saves and save-state manager, controller layouts per system, screenshot gallery, CRT and shader presets |
 | **1.6.0** | Community | Homebrew and freeware shelf, IPS/BPS patching on a copy, RetroAchievements |
 | **1.7.0** | Code addons | Addons that run code (launch hooks, Discord presence, overlays), with permissions and a clear warning before enabling |
 | **2.0.0** | New systems | Computers (Amiga, C64, DOS, MSX, ZX Spectrum, Apple II), Lichii play support once it works properly, PS5 from watch-only to experimental only when the criteria in PLAN.md are met |
 | **Later** | Far back | Arcade (MAME, FinalBurn Neo, Neo Geo) and Neo Geo CD |
+| **Later, after 2.0.0** | Online backup | Optional online backup and restore of save files through a small service on the project's own server (see Phase 4) |
 
 Checklist for every release:
 1. `cargo test` passes
@@ -102,6 +103,7 @@ Installer, drag-and-drop import, library with art, launcher with playtime, setup
 ## Phase 4: Play-time features
 - **Achievements:** RetroAchievements login and per-game progress
 - **Save states and saves manager:** browse, back up and restore saves and states per game
+- **Online save backup (pushed far back, after 2.0.0):** optional, off by default. Trayload encrypts the saves on the PC with a 12-word recovery phrase and uploads them to a small open-source service on the project's own server (`server/` in the repo), with no accounts, no personal data, a size cap per user and an off switch. "Restore from online" on any PC: type the phrase, pick the backup, saves are put back with a safety copy of what they replace. Folder and USB backup (above) comes first and stays the fallback. Needs the server's address added to PRIVACY.md
 - **Save to USB (confirmed, replaces cloud sync):** pick a USB drive or any external folder as a backup target so your data survives a PC failure. Covers all three: save files, save states and emulator settings. Options: back up on a button press, automatically after each play session, and when the drive is plugged in. Keep timestamped copies, restore from the drive on a new PC, and handle the drive being unplugged without errors. Cloud sync stays out of scope
 - **Controller profiles:** one controller layout per system, applied to every emulator
 - **Screenshot and clip gallery:** collect captures per game

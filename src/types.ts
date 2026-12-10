@@ -101,6 +101,23 @@ export interface SetupItemStatus {
   note: string | null;
 }
 
+export interface SnapshotInfo {
+  id: string;
+  created: number;
+  files: number;
+  bytes: number;
+  kind: "manual" | "safety";
+}
+
+export interface SaveEmu {
+  key: string;
+  name: string;
+  files: number;
+  bytes: number;
+  modified: number | null;
+  snapshots: SnapshotInfo[];
+}
+
 export interface SystemSetup {
   systemId: string;
   systemName: string;

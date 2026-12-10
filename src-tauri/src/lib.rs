@@ -18,6 +18,7 @@ mod remote;
 mod secrets;
 mod verify;
 mod addons;
+mod saves;
 
 use tauri::{Emitter, Manager};
 
@@ -106,6 +107,11 @@ pub fn run() {
             backup::backup_run,
             backup::backup_info,
             backup::restore_run,
+            saves::list_saves,
+            saves::snapshot_create,
+            saves::snapshot_restore,
+            saves::snapshot_delete,
+            saves::open_saves_folder,
             applog::get_app_info,
             applog::open_logs_folder,
             applog::log_frontend_error,
