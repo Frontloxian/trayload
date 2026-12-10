@@ -11,6 +11,7 @@ Each release's notes are shown inside Trayload (after updating, and under Settin
 - **News addons:** add extra RSS or Atom feeds to the News tab. Before an addon is added, Trayload lists the websites it will read, and they are only used while the addon is on.
 - **Emulator addons:** bring back PC Engine, Atari 2600, Lynx, WonderSwan, Neo Geo Pocket and Virtual Boy (more can be made as addons) by choosing your own copy of Mednafen or Stella in the Emulators tab. Trayload downloads nothing for these, and an addon can only add a console that has no built-in emulator.
 - **Saves tab:** a new tab (Ctrl + 6) showing what each installed emulator keeps (saves, save states and settings), with Open folder and "Snapshot now". Snapshots are copies on this PC that you can restore later. Before a restore, Trayload makes a safety copy of the files it replaces, and a restore never deletes anything. The newest 10 snapshots and 5 safety copies are kept for each emulator.
+- **Screenshots tab:** a gallery of the screenshots your installed emulators have taken (Ctrl + 7), newest first, with a larger view and "Show in folder". It only looks inside each emulator's own Screenshots folder and only reads the pictures: nothing is copied, changed or deleted.
 - **Docs:** an Addon downloads page and a guide to making a theme, news or emulator addon at https://frontloxian.github.io/trayload/addons.html
 
 ## 1.4.0

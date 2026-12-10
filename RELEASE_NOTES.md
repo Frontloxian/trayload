@@ -11,6 +11,7 @@ The install steps and the "no ROMs or BIOS" notice are added automatically below
 - **Themes.** Make your own from a few hex colors. Optional ready-made ones (Graphite, Forest, Ember, Violet, High contrast, Daylight) are on the docs site.
 - **Emulator addons.** Bring back PC Engine, Atari 2600, Lynx, WonderSwan, Neo Geo Pocket and Virtual Boy by choosing your own copy of the emulator. Trayload downloads nothing for them.
 - **Saves tab.** See what each emulator has saved, take snapshots of it, and restore one later. A safety copy is made before every restore.
+- **Screenshots tab.** See the screenshots your emulators have taken in one place. Trayload only reads them.
 - **News addons.** Add extra feeds to the News tab. Trayload shows the websites first and asks before using them.
 
 ## 1.4.0

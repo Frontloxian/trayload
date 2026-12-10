@@ -1,14 +1,14 @@
 import { useEffect, useRef } from "react";
 
 export interface Shortcuts {
-  go: (page: "home" | "library" | "emulators" | "setup" | "news" | "saves" | "settings") => void;
+  go: (page: "home" | "library" | "emulators" | "setup" | "news" | "saves" | "shots" | "settings") => void;
   rescan: () => void;
   back: () => void;
   help: () => void;
   toggleMusic: () => void;
 }
 
-const PAGES = ["home", "library", "emulators", "setup", "news", "saves"] as const;
+const PAGES = ["home", "library", "emulators", "setup", "news", "saves", "shots"] as const;
 
 function typing(el: EventTarget | null): boolean {
   const t = el as HTMLElement | null;
@@ -28,7 +28,7 @@ export function useShortcuts(s: Shortcuts) {
         return;
       }
       if (typing(e.target)) return;
-      if ((e.ctrlKey || e.metaKey) && /^[1-6]$/.test(e.key)) {
+      if ((e.ctrlKey || e.metaKey) && /^[1-7]$/.test(e.key)) {
         e.preventDefault();
         c.go(PAGES[Number(e.key) - 1]);
       } else if ((e.ctrlKey || e.metaKey) && e.key === ",") {

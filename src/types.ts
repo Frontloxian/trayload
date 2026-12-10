@@ -101,6 +101,20 @@ export interface SetupItemStatus {
   note: string | null;
 }
 
+export interface Shot {
+  rel: string;
+  name: string;
+  modified: number;
+  bytes: number;
+}
+
+export interface ShotEmu {
+  key: string;
+  name: string;
+  count: number;
+  items: Shot[];
+}
+
 export interface SnapshotInfo {
   id: string;
   created: number;

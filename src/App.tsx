@@ -18,6 +18,7 @@ import News from "./News";
 import Settings from "./Settings";
 import Setup from "./Setup";
 import Saves from "./Saves";
+import Screenshots from "./Screenshots";
 import { Dialog, QuickSettings, ShortcutHelp, Welcome } from "./Overlays";
 import { useGamepad, useShortcuts } from "./useInput";
 import { useMusic } from "./useMusic";
@@ -28,7 +29,7 @@ import { listen } from "@tauri-apps/api/event";
 import logo from "./assets/trayload-logo-small.svg";
 import "./App.css";
 
-type Page = "home" | "library" | "emulators" | "setup" | "news" | "saves" | "settings" | "about";
+type Page = "home" | "library" | "emulators" | "setup" | "news" | "saves" | "shots" | "settings" | "about";
 
 const NAV: { id: Page; label: string; icon: IconName; sub: string }[] = [
   { id: "home", label: "Home", icon: "home", sub: "Pick up where you left off" },
@@ -37,6 +38,7 @@ const NAV: { id: Page; label: string; icon: IconName; sub: string }[] = [
   { id: "setup", label: "Setup checklist", icon: "setup", sub: "The files each system needs, checked for you" },
   { id: "news", label: "News", icon: "news", sub: "Releases and updates from the emulation world" },
   { id: "saves", label: "Saves", icon: "saves", sub: "Snapshots of each emulator's saves, states and settings" },
+  { id: "shots", label: "Screenshots", icon: "shots", sub: "Pictures your emulators have taken" },
 ];
 const SETTINGS_SUB = "Artwork, music, folders, backups and updates";
 const ABOUT_SUB = "Version, licenses and the projects Trayload builds on";
@@ -158,7 +160,7 @@ export default function App() {
       setLibKey((k) => k + 1);
     } else if (page !== "home") setPage("home");
   };
-  const ids: Page[] = ["home", "library", "emulators", "setup", "news", "saves"];
+  const ids: Page[] = ["home", "library", "emulators", "setup", "news", "saves", "shots"];
 
   useShortcuts({ go: goPage, rescan, back, help: () => setHelp(true), toggleMusic: music.toggle });
   // Controller navigation is off while a game is running, so the launcher never reacts to game input.
@@ -383,6 +385,8 @@ export default function App() {
           <Setup onEmulators={() => setPage("emulators")} />
         ) : page === "saves" ? (
           <Saves onSettings={() => setPage("settings")} />
+        ) : page === "shots" ? (
+          <Screenshots />
         ) : page === "news" ? (
           <News updates={updates} onEmulators={() => setPage("emulators")} />
         ) : page === "about" ? (

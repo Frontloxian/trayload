@@ -19,6 +19,7 @@ mod secrets;
 mod verify;
 mod addons;
 mod saves;
+mod shots;
 
 use tauri::{Emitter, Manager};
 
@@ -112,6 +113,9 @@ pub fn run() {
             saves::snapshot_restore,
             saves::snapshot_delete,
             saves::open_saves_folder,
+            shots::list_screenshots,
+            shots::get_screenshot,
+            shots::show_screenshot,
             applog::get_app_info,
             applog::open_logs_folder,
             applog::log_frontend_error,

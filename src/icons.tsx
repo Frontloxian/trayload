@@ -7,6 +7,7 @@ const PATHS: Record<string, string> = {
   settings: "M4 7h8m4 0h4M4 17h4m4 0h8M12 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM8 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z",
   about: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 11v5.5M12 7.8v.1",
   saves: "M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6",
+  shots: "M4 7.5h3l1.5-2h7l1.5 2h3V19H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z",
   quick: "M13 3 5 13.5h6L10 21l8-10.5h-6z",
 };
 

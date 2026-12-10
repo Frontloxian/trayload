@@ -43,7 +43,7 @@ export function Welcome({ onClose, onGo }: { onClose: () => void; onGo: (p: "emu
 }
 
 const KEYS: [string, string][] = [
-  ["Ctrl + 1 to 6", "Home, Library, Emulators, Setup, News, Saves"],
+  ["Ctrl + 1 to 7", "Home, Library, Emulators, Setup, News, Saves, Screenshots"],
   ["Ctrl + ,", "Settings"],
   ["/", "Search the library"],
   ["Alt + R", "Rescan the library"],
